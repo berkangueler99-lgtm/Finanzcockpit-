@@ -1256,20 +1256,119 @@
       return { added, skipped, createdAccount };
     }
 
+  function extractFirstIban(text) {
+      const m = String(text || '').match(/[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}/i);
+      return m ? m[0].replace(/\s+/g, '').toUpperCase() : '';
+    }
+
+    function detectBankCsvProfile(lines, fileName, detectedBank, headText) {
+      const head = lines.slice(0, 18).join('\n').toLowerCase();
+      const fn = String(fileName || '').toLowerCase();
+      const iban = extractFirstIban(headText || head);
+
+      // 1. Allgemeine Erkennung über IBAN / BLZ / BANK_DIRECTORY (alle Banken)
+      if (typeof detectBankFromIbanOrText === 'function') {
+        const fromDir = detectBankFromIbanOrText(iban, `${fn} ${head}`);
+        if (fromDir && (iban || !/^neues konto$/i.test(fromDir.name))) {
+          const slug = fromDir.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'bank';
+          return {
+            id: slug,
+            name: fromDir.name,
+            label: fromDir.label,
+            bg: fromDir.bg,
+            role: 'Auto-erkannt'
+          };
+        }
+      }
+
+      // 2. CSV-Header-Hinweise für bekannte Exporte ohne IBAN im Kopf
+      if (/auftraggeber\/empf[äa]nger/.test(head) && /buchungstag/.test(head) && /valuta/.test(head)) {
+        return { id: 'ing', name: 'ING', label: 'ING', bg: '#FF6200', role: 'Auto-erkannt' };
+      }
+      if (/beguenstigter\/zahlungspflichtiger|auftragskonto|buchungstext/.test(head) && /valutadatum/.test(head)) {
+        return { id: 'spk', name: 'Sparkasse', label: 'SPK', bg: '#E30613', role: 'Auto-erkannt' };
+      }
+      if (/empf[äa]nger.*betrag\s*\(eur\)|payee.*amount\s*\(eur\)|transaktionstyp/.test(head)) {
+        return { id: 'n26', name: 'N26', label: 'N26', bg: '#36A18B', role: 'Auto-erkannt' };
+      }
+
+      // 3. Vom Aufrufer erkannte Bank (z. B. MT940)
+      if (detectedBank) {
+        return {
+          id: detectedBank.id || 'bank',
+          name: detectedBank.name || 'Konto',
+          label: detectedBank.label || 'BNK',
+          bg: detectedBank.bg || '#636366',
+          role: detectedBank.role || 'Auto-erkannt'
+        };
+      }
+
+      // 4. Generischer Fallback aus Dateiname / IBAN-Ende
+      if (iban) {
+        const fallback = typeof detectBankFromIbanOrText === 'function'
+          ? detectBankFromIbanOrText(iban, fn)
+          : { name: `Konto ••${iban.slice(-4)}`, label: iban.slice(-4), bg: '#636366' };
+        return {
+          id: 'acc_' + iban.slice(-6).toLowerCase(),
+          name: fallback.name,
+          label: fallback.label,
+          bg: fallback.bg,
+          role: 'Auto-erkannt'
+        };
+      }
+
+      return null;
+    }
+
+    function resolveBankAccount(profile, cleanIban, headText, fileName) {
+      const beforeCount = state.accounts.length;
+      let acc = null;
+
+      if (cleanIban && typeof ensureAccountForIban === 'function') {
+        acc = ensureAccountForIban(cleanIban, `${fileName || ''} ${headText}`);
+        if (acc && profile) {
+          if (profile.label && (!acc.iconLabel || acc.iconLabel === 'BNK')) acc.iconLabel = profile.label;
+          if (profile.bg && (!acc.iconBg || acc.iconBg === '#636366')) acc.iconBg = profile.bg;
+        }
+      } else if (profile && typeof ensureAccountByBankOrIban === 'function') {
+        acc = ensureAccountByBankOrIban('', profile);
+      } else if (profile) {
+        acc = state.accounts.find(a => a.id === profile.id || (a.name || '').toLowerCase() === profile.name.toLowerCase());
+        if (!acc) {
+          acc = {
+            id: profile.id || ('acc_' + Date.now().toString(36)),
+            name: profile.name,
+            role: profile.role || 'Auto-erkannt',
+            iban: '',
+            iconLabel: profile.label || 'BNK',
+            iconBg: profile.bg || '#636366',
+            balance: 0,
+            hidden: false,
+            archived: false
+          };
+          state.accounts.push(acc);
+        }
+      }
+
+      return {
+        account: acc,
+        createdAccount: acc && state.accounts.length > beforeCount ? acc.name : null
+      };
+    }
+
     function importBankCsv(rawText, fallbackAccId, fileName, detectedBank) {
       const existingKeys = getExistingTxKeys();
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       let headerIdx = -1, sep = ';', createdAccount = null, activeAccId = fallbackAccId;
 
-      if (detectedBank) {
-        const beforeCount = state.accounts.length;
-        const headText = lines.slice(0, 10).join(' ');
-        const headerIbanMatch = headText.match(/[A-Z]{2}\d{2}(?:\s?\d{4}){4,5}/i);
-        const autoAcc = ensureAccountByBankOrIban(headerIbanMatch ? headerIbanMatch[0] : '', detectedBank);
-        if (autoAcc) {
-          activeAccId = autoAcc.id;
-          if (state.accounts.length > beforeCount) createdAccount = autoAcc.name;
-        }
+      const headText = lines.slice(0, 14).join(' ');
+      const cleanIban = extractFirstIban(headText);
+      const profile = detectBankCsvProfile(lines, fileName, detectedBank, headText);
+
+      const resolved = resolveBankAccount(profile, cleanIban, headText, fileName);
+      if (resolved.account) {
+        activeAccId = resolved.account.id;
+        createdAccount = resolved.createdAccount;
       }
 
       const colMap = { date: -1, desc: -1, partner: -1, amount: -1, iban: -1 };
@@ -1277,14 +1376,14 @@
         const line = lines[i];
         const testSep = line.split(';').length >= line.split(',').length ? ';' : ',';
         const cols = line.split(testSep).map(c => c.replace(/^"|"$/g, '').trim().toLowerCase());
-        const hasDate = cols.findIndex(c => /buchung|datum|buchungstag/.test(c));
-        const hasAmount = cols.findIndex(c => /betrag|umsatz/.test(c));
+        const hasDate = cols.findIndex(c => /buchung|datum|buchungstag|valutadatum|booking date|value date/.test(c));
+        const hasAmount = cols.findIndex(c => /betrag|umsatz|amount/.test(c));
         if (hasDate !== -1 && hasAmount !== -1 && cols.length >= 3) {
           headerIdx = i; sep = testSep;
           colMap.date = hasDate; colMap.amount = hasAmount;
-          colMap.partner = cols.findIndex(c => /auftraggeber|empfänger|beguenstigter|zahlungspflichtiger|name/.test(c));
-          colMap.desc = cols.findIndex(c => /verwendungszweck|beschreibung|buchungstext/.test(c));
-          colMap.iban = cols.findIndex(c => /iban|kontonummer/.test(c));
+          colMap.partner = cols.findIndex(c => /auftraggeber|empf[äa]nger|beguenstigter|zahlungspflichtiger|payee|counterparty|name/.test(c));
+          colMap.desc = cols.findIndex(c => /verwendungszweck|buchungstext|beschreibung|reference|purpose/.test(c));
+          colMap.iban = cols.findIndex(c => /iban|kontonummer|account number/.test(c));
           break;
         }
       }
@@ -1302,13 +1401,18 @@
         const purpose = colMap.desc !== -1 ? parts[colMap.desc] : (parts[1] || '');
         const iban = colMap.iban !== -1 ? parts[colMap.iban] : '';
         const desc = [partner, purpose].filter(Boolean).join(' – ').slice(0, 120) || 'CSV-Buchung';
-        const isTransfer = /umbuchung|übertrag/i.test(desc);
+        const isTransfer = /umbuchung|übertrag|transfer/i.test(desc);
         const tx = {
-          date: normalizeDate(rawDate), accountId: activeAccId,
+          date: normalizeDate(rawDate),
+          accountId: activeAccId,
           category: isTransfer ? 'Umbuchung' : autoDetectCategory(desc),
-          desc, iban, amount, isTransfer
+          desc,
+          iban,
+          amount,
+          isTransfer
         };
-        if (pushUniqueTx(tx, existingKeys)) added++; else skipped++;
+        if (pushUniqueTx(tx, existingKeys)) added++;
+        else skipped++;
       }
       return { added, skipped, createdAccount };
     }
