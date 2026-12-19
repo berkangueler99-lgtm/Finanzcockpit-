@@ -1287,7 +1287,16 @@
     applyTheme(localStorage.getItem(THEME_KEY) || 'auto');
     renderAll();
 
-    const savedCfg = localStorage.getItem(FB_CONFIG_KEY);
+    const DEFAULT_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAI4UK-SVWCEYouPiQBCQqnXT-gZUUFhng",
+  authDomain: "finanzcockpit-936db.firebaseapp.com",
+  databaseURL: "https://finanzcockpit-936db-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "finanzcockpit-936db",
+  storageBucket: "finanzcockpit-936db.firebasestorage.app",
+  messagingSenderId: "921713891988",
+  appId: "1:921713891988:web:c50eda8d5297f69efff281"
+};
+const savedCfg = localStorage.getItem(FB_CONFIG_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG);
     if (savedCfg) {
       document.getElementById('firebaseConfigInput').value = savedCfg;
       document.getElementById('authFbCfgInput').value = savedCfg;
