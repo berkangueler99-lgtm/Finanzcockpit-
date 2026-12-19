@@ -1,143 +1,431 @@
-let pendingImportTxs = [];
-
-    function buildTxKey(tx) {
-      const date = String(tx.date || '').trim();
-      const amt = Number(tx.amount || 0).toFixed(2);
-      const acc = String(tx.accountId || '').trim().toLowerCase();
-      const desc = String(tx.desc || '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 80);
-      const iban = String(tx.iban || '').replace(/\s+/g, '').toUpperCase();
-      return `${date}|${amt}|${acc}|${desc}|${iban}`;
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>FinanzCockpit</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FinanzCockpit" />
+  <meta name="theme-color" content="#F2F2F7" id="metaThemeColor" />
+  <style>
+    /* === APPLE DESIGN SYSTEM (LIGHT & DARK MODE) === */
+    :root {
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --surface-elevated: #FFFFFF;
+      --surface-subtle: #F2F2F7;
+      --nav-bg: rgba(255, 255, 255, 0.82);
+      --border: rgba(60, 60, 67, 0.12);
+      --text: #000000;
+      --text-secondary: rgba(60, 60, 67, 0.62);
+      --teal: #36A18B;
+      --teal-soft: rgba(54, 161, 139, 0.14);
+      --red: #FF3B30;
+      --amber: #FF9500;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
     }
 
-    function getExistingTxKeys() {
-      const set = new Set();
-      state.transactions.forEach(t => set.add(t.txKey || buildTxKey(t)));
-      return set;
+    html.dark {
+      --bg: #000000;
+      --surface: #1C1C1E;
+      --surface-elevated: #2C2C2E;
+      --surface-subtle: #2C2C2E;
+      --nav-bg: rgba(28, 28, 30, 0.82);
+      --border: rgba(235, 235, 245, 0.13);
+      --text: #FFFFFF;
+      --text-secondary: rgba(235, 235, 245, 0.6);
+      --teal: #42BDA4;
+      --teal-soft: rgba(66, 189, 164, 0.18);
+      --red: #FF453A;
+      --amber: #FF9F0A;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
     }
 
-    function parseCsvToTxs(rawText) {
-      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      let headerIdx = -1, sep = ';';
-      const colMap = { date: -1, desc: -1, partner: -1, amount: -1, iban: -1 };
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-      for (let i = 0; i < Math.min(lines.length, 25); i++) {
-        const line = lines[i];
-        const testSep = line.split(';').length >= line.split(',').length ? ';' : ',';
-        const cols = line.split(testSep).map(c => c.replace(/^"|"$/g, '').trim().toLowerCase());
-        const hasDate = cols.findIndex(c => /buchung|datum|buchungstag|valutadatum|booking date|value date/.test(c));
-        const hasAmount = cols.findIndex(c => /betrag|umsatz|amount/.test(c));
-        if (hasDate !== -1 && hasAmount !== -1 && cols.length >= 3) {
-          headerIdx = i;
-          sep = testSep;
-          colMap.date = hasDate;
-          colMap.amount = hasAmount;
-          colMap.partner = cols.findIndex(c => /auftraggeber|empf[äa]nger|beguenstigter|zahlungspflichtiger|payee|counterparty|name/.test(c));
-          colMap.desc = cols.findIndex(c => /verwendungszweck|buchungstext|beschreibung|reference|purpose/.test(c));
-          colMap.iban = cols.findIndex(c => /iban|kontonummer|account number/.test(c));
-          break;
-        }
-      }
-
-      const txs = [];
-      const start = headerIdx !== -1 ? headerIdx + 1 : 0;
-      for (let i = start; i < lines.length; i++) {
-        const parts = lines[i].split(sep).map(p => p.replace(/^"|"$/g, '').trim());
-        if (parts.length < 3) continue;
-        const rawDate = colMap.date !== -1 ? parts[colMap.date] : parts[0];
-        const rawAmt = colMap.amount !== -1 ? parts[colMap.amount] : parts[2];
-        const amount = parseGermanAmount(rawAmt);
-        if (isNaN(amount)) continue;
-        const partner = colMap.partner !== -1 ? parts[colMap.partner] : '';
-        const purpose = colMap.desc !== -1 ? parts[colMap.desc] : (parts[1] || '');
-        const iban = colMap.iban !== -1 ? parts[colMap.iban] : '';
-        const desc = [partner, purpose].filter(Boolean).join(' – ').slice(0, 120) || 'CSV-Buchung';
-        const isTransfer = /umbuchung|übertrag|transfer/i.test(desc);
-        txs.push({
-          date: normalizeDate(rawDate),
-          category: isTransfer ? 'Umbuchung' : autoDetectCategory(desc),
-          desc,
-          iban,
-          amount,
-          isTransfer
-        });
-      }
-      return txs;
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
-    function recheckPendingImport() {
-      const preview = document.getElementById('impPreview');
-      const btn = document.getElementById('impConfirmBtn');
-      const accId = document.getElementById('impAccount').value;
-      if (!pendingImportTxs.length || !accId) {
-        if (btn) btn.style.display = 'none';
-        return;
-      }
+    /* === LOGIN OVERLAY === */
+    .auth-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 300;
+      display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
+    }
+    .auth-screen.hidden { display: none; }
+    .auth-card {
+      width: 100%; max-width: 390px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 26px; padding: 32px 24px; box-shadow: var(--shadow); text-align: center;
+    }
+    .auth-logo {
+      width: 60px; height: 60px; border-radius: 18px; background: var(--teal); color: #FFFFFF;
+      font-size: 1.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px; box-shadow: 0 8px 22px rgba(54, 161, 139, 0.35);
+    }
+    .auth-title { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.03em; }
+    .auth-sub { font-size: 0.88rem; color: var(--text-secondary); margin: 4px 0 22px; }
+    .auth-form { text-align: left; display: flex; flex-direction: column; gap: 12px; }
+    .auth-error { color: var(--red); font-size: 0.82rem; font-weight: 600; min-height: 18px; text-align: center; }
+    .auth-link { background: none; border: none; color: var(--teal); font-size: 0.82rem; font-weight: 600; cursor: pointer; margin-top: 14px; }
+    .auth-cfg-box { display: none; text-align: left; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .auth-cfg-box.open { display: block; }
 
-      const existingKeys = getExistingTxKeys();
-      let newCount = 0, dupCount = 0;
-      const dates = pendingImportTxs.map(t => t.date).filter(Boolean).sort();
-
-      pendingImportTxs.forEach(t => {
-        const key = buildTxKey(Object.assign({}, t, { accountId: accId }));
-        if (existingKeys.has(key)) dupCount++;
-        else {
-          existingKeys.add(key);
-          newCount++;
-        }
-      });
-
-      const rangeText = dates.length ? `Zeitraum: ${dates[0]} bis ${dates[dates.length - 1]}` : '';
-      if (preview) {
-        preview.innerHTML =
-          `<strong>${pendingImportTxs.length}</strong> Buchungen erkannt${rangeText ? ' · ' + rangeText : ''}<br>` +
-          `<span style="color:var(--teal);font-weight:600;">${newCount} neue Buchungen</span> werden übernommen` +
-          (dupCount > 0 ? ` · <strong>${dupCount} Duplikate</strong> werden automatisch übersprungen.` : '.');
-      }
-      if (btn) {
-        btn.style.display = newCount > 0 ? 'block' : 'none';
-        btn.textContent = `Fertig & ${newCount} Buchungen importieren`;
-      }
+    .app-shell {
+      max-width: 960px; margin: 0 auto;
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom));
     }
 
-    function confirmPendingImport() {
-      const accId = document.getElementById('impAccount').value;
-      if (!accId || !pendingImportTxs.length) return;
+    /* Header */
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; position: relative; z-index: 60; }
+    .page-title { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
+    .sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); margin-top: 2px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+    .dot.online { background: var(--teal); }
 
-      const existingKeys = getExistingTxKeys();
-      let added = 0, skipped = 0;
-
-      pendingImportTxs.forEach(t => {
-        const tx = Object.assign({}, t, { accountId: accId });
-        const key = buildTxKey(tx);
-        if (existingKeys.has(key)) {
-          skipped++;
-          return;
-        }
-        tx.txKey = key;
-        state.transactions.push(tx);
-        existingKeys.add(key);
-        added++;
-      });
-
-      pendingImportTxs = [];
-      const btn = document.getElementById('impConfirmBtn');
-      const preview = document.getElementById('impPreview');
-      if (btn) btn.style.display = 'none';
-      if (preview) {
-        preview.innerHTML =
-          `<span style="color:var(--teal);font-weight:600;">✓ Fertig: ${added} neue Buchungen gespeichert</span>` +
-          (skipped > 0 ? ` (${skipped} Duplikate übersprungen).` : '.');
-      }
-
-      saveAll();
-      renderAll();
+    /* Floating "..." Menu */
+    .fab-menu { position: relative; }
+    .fab-main {
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 1.25rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow);
+      transition: transform 0.2s ease, background 0.2s ease;
     }
-
-    function importBankCsv(rawText, fallbackAccId) {
-      pendingImportTxs = parseCsvToTxs(rawText);
-      recheckPendingImport();
-      return {
-        pending: pendingImportTxs.length,
-        accountId: fallbackAccId || document.getElementById('impAccount')?.value || ''
-      };
+    .fab-main.open { transform: rotate(90deg); background: var(--surface-elevated); }
+    .fab-actions {
+      position: absolute; top: 50px; right: 0; display: flex; flex-direction: column; gap: 10px;
+      opacity: 0; pointer-events: none; transform: translateY(-8px) scale(0.95);
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
+    .fab-actions.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+    .fab-item { display: flex; align-items: center; justify-content: flex-end; gap: 8px; background: none; border: none; cursor: pointer; color: var(--text); }
+    .fab-label { background: var(--surface); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; box-shadow: var(--shadow); white-space: nowrap; }
+    .fab-circle { width: 42px; height: 42px; border-radius: 50%; background: var(--teal); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; box-shadow: 0 6px 16px rgba(54, 161, 139, 0.35); }
+    .fab-circle.dark-btn { background: var(--surface-elevated); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); }
+
+    /* Views */
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards */
+    .card { background: var(--surface); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+    .section-label { font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin: 22px 6px 8px; }
+
+    /* Hero Balance */
+    .hero-label { font-size: 0.85rem; color: var(--text-secondary); font-weight: 500; }
+    .hero-value { font-size: 2.55rem; font-weight: 700; letter-spacing: -0.04em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .hero-sub { font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px; }
+    .hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .mini-label { font-size: 0.74rem; color: var(--text-secondary); }
+    .mini-val { font-size: 1.05rem; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .teal { color: var(--teal); }
+    .red { color: var(--red); }
+
+    /* Bank Icons */
+    .bank-icon {
+      width: 30px; height: 30px; border-radius: 9px; color: #FFFFFF;
+      font-size: 0.62rem; font-weight: 800; letter-spacing: -0.02em;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .bank-icon.sm { width: 26px; height: 26px; border-radius: 8px; font-size: 0.56rem; }
+
+    /* Accounts Grid */
+    .accounts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .acc-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .acc-card:active { transform: scale(0.98); }
+    .acc-card.is-hidden { opacity: 0.75; }
+    .acc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .acc-actions { display: flex; align-items: center; gap: 4px; }
+    .icon-btn {
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: var(--surface-subtle); color: var(--text-secondary);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem;
+    }
+    .icon-btn:active { opacity: 0.7; }
+    .icon-btn.active { color: var(--teal); background: var(--teal-soft); }
+    .acc-name { font-weight: 600; font-size: 0.95rem; }
+    .acc-role { font-size: 0.74rem; color: var(--text-secondary); margin-top: 2px; }
+    .acc-bal { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .acc-bal.masked { letter-spacing: 0.1em; color: var(--text-secondary); }
+
+    /* Period Switcher & Swipeable Month Carousel */
+    .period-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+    .period-title { font-weight: 700; font-size: 1.05rem; }
+    .nav-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .months-carousel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: 4px 2px 14px; scrollbar-width: none; }
+    .months-carousel::-webkit-scrollbar { display: none; }
+    .month-card { flex: 0 0 175px; scroll-snap-align: start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease; }
+    .month-card:active { transform: scale(0.97); }
+    .month-card.current { border-color: var(--teal); }
+    .month-card-name { font-weight: 700; font-size: 1rem; margin-bottom: 10px; }
+    .month-card-row { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+    .month-card-net { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-weight: 700; font-size: 0.92rem; display: flex; justify-content: space-between; }
+
+    /* Search & Filter Toolbar */
+    .filter-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .toggle-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-subtle); border: 1px solid var(--border); padding: 8px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: var(--text); cursor: pointer; white-space: nowrap; user-select: none; }
+    .toggle-pill.active { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+    .filter-chip { display: inline-flex; align-items: center; gap: 8px; background: var(--teal-soft); border: 1px solid var(--teal); color: var(--teal); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+
+    /* Inset Grouped Lists */
+    .list-group { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow); }
+    .list-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--border); gap: 12px; }
+    .list-row.clickable { cursor: pointer; }
+    .list-row.clickable:active { background: var(--surface-subtle); }
+    .list-row:last-child { border-bottom: none; }
+    .row-main { flex: 1; min-width: 0; }
+    .row-title { font-weight: 600; font-size: 0.94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 8px; }
+    .row-sub { font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px; word-break: break-word; }
+    .row-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Checkbox */
+    .ios-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; color: #FFFFFF; cursor: pointer; flex-shrink: 0; transition: all 0.15s ease; }
+    .ios-check.checked { background: var(--teal); border-color: var(--teal); }
+
+    /* Forms & Buttons */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    label.field-label { display: block; font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+    input, select, textarea { width: 100%; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text); padding: 11px 12px; border-radius: var(--radius-sm); font-size: 0.94rem; font-family: inherit; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--teal); }
+    textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+
+    .btn { background: var(--teal); color: #FFFFFF; border: none; padding: 12px 18px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.94rem; cursor: pointer; width: 100%; transition: opacity 0.15s; }
+    .btn:active { opacity: 0.8; }
+    .btn-secondary { background: var(--surface-subtle); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(255, 59, 48, 0.14); color: var(--red); border: 1px solid rgba(255, 59, 48, 0.25); }
+    .btn-sm { width: auto; padding: 6px 12px; font-size: 0.78rem; border-radius: 999px; }
+    .btn-del { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-subtle); color: var(--text-secondary); border: none; font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-del:hover { color: var(--red); }
+
+    /* Budget Slider */
+    input[type="range"] { -webkit-appearance: none; padding: 0; height: 6px; border-radius: 999px; background: var(--surface-subtle); border: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--teal); cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+    .progress-track { height: 10px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; margin: 10px 0 6px; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--teal); transition: width 0.25s ease; }
+
+    /* Segmented Control */
+    .segmented { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface-subtle); padding: 3px; border-radius: 10px; gap: 3px; }
+    .seg-btn { background: transparent; border: none; color: var(--text-secondary); font-weight: 600; font-size: 0.82rem; padding: 7px 6px; border-radius: 8px; cursor: pointer; }
+    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+
+    /* Bar Chart */
+    .bar-row { margin-bottom: 12px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 5px; font-weight: 500; }
+    .bar-track { height: 9px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Glass Bottom Tab Bar */
+    .tabbar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav-bg); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 6px calc(10px + env(safe-area-inset-bottom)); z-index: 80; }
+    .tab-btn { background: none; border: none; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.68rem; font-weight: 600; cursor: pointer; padding: 4px 12px; transition: color 0.15s; }
+    .tab-btn .ico { font-size: 1.25rem; line-height: 1; }
+    .tab-btn.active { color: var(--teal); }
+
+    /* iOS Bottom Sheet */
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 120; }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto; background: var(--surface); border-radius: 24px 24px 0 0; padding: 10px 20px calc(28px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); z-index: 130; border-top: 1px solid var(--border); }
+    .sheet.open { transform: translateY(0); }
+    .sheet.dragging { transition: none; }
+    .sheet-handle-area { padding: 4px 0 14px; cursor: grab; touch-action: none; }
+    .sheet-handle { width: 40px; height: 5px; border-radius: 999px; background: var(--text-secondary); opacity: 0.35; margin: 0 auto; }
+    .sheet-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+
+    .cat-color-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+    .cat-color-row:last-child { border-bottom: none; }
+    .color-picker { width: 34px; height: 28px; padding: 0; border: none; border-radius: 6px; background: none; cursor: pointer; }
+    .empty { padding: 26px 14px; text-align: center; color: var(--text-secondary); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+  <!-- === LOGIN-BILDSCHIRM === -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-logo">€</div>
+      <div class="auth-title">FinanzCockpit</div>
+      <div class="auth-sub">Melde dich an, um auf deine Finanzen zuzugreifen.</div>
+
+      <form class="auth-form" onsubmit="event.preventDefault(); loginWithEmail();">
+        <div>
+          <label class="field-label" for="authEmail">E-Mail-Adresse</label>
+          <input type="email" id="authEmail" placeholder="name@beispiel.de" autocomplete="email" required />
+        </div>
+        <div>
+          <label class="field-label" for="authPassword">Passwort</label>
+          <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+        <div class="auth-error" id="authError"></div>
+        <button class="btn" type="submit" id="authSubmitBtn">Anmelden</button>
+      </form>
+
+      <button class="auth-link" type="button" onclick="toggleAuthCfg()">Firebase-Config einrichten</button>
+      <div class="auth-cfg-box" id="authCfgBox">
+        <label class="field-label">firebaseConfig JSON</label>
+        <textarea id="authFbCfgInput" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+        <button class="btn btn-secondary" type="button" style="margin-top:8px;" onclick="saveConfigFromAuth()">Config speichern &amp; verbinden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- === HAUPT-APP === -->
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="page-title" id="pageTitle">Home</div>
+        <div class="sync-badge"><span class="dot" id="statusDot"></span><span id="statusText">Warte auf Login …</span></div>
+      </div>
+
+      <div class="fab-menu">
+        <button class="fab-main" id="fabMain" type="button" onclick="toggleFab()" aria-label="Menü">⋯</button>
+        <div class="fab-actions" id="fabActions">
+          <button class="fab-item" type="button" onclick="openSheet('sheetImport')">
+            <span class="fab-label">CSV / PDF Import</span>
+            <span class="fab-circle">↑</span>
+          </button>
+          <button class="fab-item" type="button" onclick="openSheet('sheetSettings')">
+            <span class="fab-label">Einstellungen</span>
+            <span class="fab-circle dark-btn">⚙</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <div class="card">
+        <div class="hero-label">Gesamtvermögen</div>
+        <div class="hero-value" id="kpiTotal">0,00 €</div>
+        <div class="hero-sub" id="kpiHiddenNote"></div>
+        <div class="hero-grid">
+          <div><div class="mini-label">Einnahmen</div><div class="mini-val teal" id="kpiIncome">0,00 €</div></div>
+          <div><div class="mini-label">Ausgaben</div><div class="mini-val" id="kpiExpense">0,00 €</div></div>
+          <div><div class="mini-label">Fixkosten offen</div><div class="mini-val" id="kpiFixOpen">0 / 0</div></div>
+        </div>
+      </div>
+
+      <div class="section-label">Konten &amp; Spaces (tippen für Konto-Buchungen)</div>
+      <div class="accounts-grid" id="accountsGrid"></div>
+    </section>
+
+    <!-- INSIGHTS VIEW -->
+    <section id="view-insights" class="view">
+      <div class="segmented" style="margin-bottom:14px;">
+        <button class="seg-btn active" id="insTabMonth" type="button" onclick="setInsightMode('month')">Monat</button>
+        <button class="seg-btn" id="insTabMonths" type="button" onclick="setInsightMode('months')">Alle Monate</button>
+        <button class="seg-btn" id="insTabYear" type="button" onclick="setInsightMode('year')">Jahr</button>
+      </div>
+
+      <div class="period-nav" id="insPeriodNav">
+        <button class="nav-arrow" type="button" onclick="shiftInsightPeriod(-1)">‹</button>
+        <div class="period-title" id="insPeriodTitle">Dezember 2026</div>
+        <button class="nav-arrow" type="button" onclick="shiftInsightPeriod(1)">›</button>
+      </div>
+
+      <div id="insMonthsWrap" style="display:none;">
+        <div class="section-label" style="margin-top:0;">Wischen &amp; auf einen Monat tippen für Details</div>
+        <div class="months-carousel" id="monthsCarousel"></div>
+      </div>
+
+      <div class="card" id="insBudgetCard">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <div class="hero-label">Monatsbudget (variabel)</div>
+          <div style="font-weight:700;font-size:1.1rem;" id="budgetValLabel">1.500 €</div>
+        </div>
+        <input type="range" id="budgetSlider" min="200" max="6000" step="50" value="1500" style="margin-top:12px;" oninput="updateBudget(this.value)" />
+        <div class="progress-track"><div class="progress-fill" id="budgetBar" style="width:0%;"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-secondary);">
+          <span id="budgetSpentText">0,00 € ausgegeben</span>
+          <span id="budgetRemainText">0,00 € übrig</span>
+        </div>
+      </div>
+
+      <div class="card" id="insSummaryCard">
+        <div class="hero-label" id="inOutLabel" style="margin-bottom:12px;">Einnahmen vs. Ausgaben</div>
+        <svg id="inOutSvg" viewBox="0 0 320 90" width="100%" height="90"></svg>
+        <div class="hero-grid" style="margin-top:14px;padding-top:12px;">
+          <div><div class="mini-label">Einnahmen</div><div class="mini-val teal" id="insIncomeVal">0,00 €</div></div>
+          <div><div class="mini-label">Ausgaben</div><div class="mini-val red" id="insExpenseVal">0,00 €</div></div>
+          <div><div class="mini-label">Saldo</div><div class="mini-val" id="insNetVal">0,00 €</div></div>
+        </div>
+      </div>
+
+      <div class="section-label" id="insCatLabel">Ausgaben nach Kategorie</div>
+      <div class="card" id="categoryChart"></div>
+    </section>
+
+    <!-- FIXKOSTEN VIEW -->
+    <section id="view-fixcosts" class="view">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="hero-label">Fixkosten diesen Monat</div>
+            <div style="font-size:1.5rem;font-weight:700;margin-top:2px;" id="fixSummaryVal">0,00 €</div>
+          </div>
+          <button class="btn" style="width:auto;padding:10px 14px;font-size:0.84rem;" type="button" onclick="openFixSheet(null)">+ Neu</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="search" id="fixSearch" placeholder="Suche nach Name, IBAN, Verwendungszweck …" oninput="renderAll()" />
+        <div class="filter-row">
+          <select id="fixCatFilter" onchange="renderAll()"></select>
+        </div>
+      </div>
+
+      <div class="section-label">Checkliste (tippen zum Bearbeiten)</div>
+      <div class="list-group" id="fixList"></div>
+    </section>
+
+    <!-- BUCHUNGEN VIEW -->
+    <section id="view-transactions" class="view">
+      <div class="card">
+        <div class="form-grid">
+          <div><label class="field-label">Datum</label><input type="date" id="txDate" /></div>
+          <div><label class="field-label">Konto</label><select id="txAccount"></select></div>
+          <div><label class="field-label">Kategorie</label><select id="txCategory"></select></div>
+          <div><label class="field-label">Betrag (€, - = Ausgabe)</label><input type="number" step="0.01" id="txAmount" placeholder="-35.50" /></div>
+        </div>
+        <div class="form-grid">
+          <div><label class="field-label">Beschreibung / Verwendungszweck</label><input type="text" id="txDesc" placeholder="z. B. Rewe, Gehalt" /></div>
+          <div><label class="field-label">IBAN (optional)</label><input type="text" id="txIban" placeholder="DE00 0000 …" /></div>
+        </div>
+        <button class="btn" type="button" onclick="addTransaction()">Buchung speichern</button>
+      </div>
+
+      <div class="filter-bar">
+        <input type="search" id="txSearch" placeholder="Suche nach IBAN, Verwendungszweck, Kategorie …" oninput="renderAll()" />
+        <div class="filter-row">
+          <select id="txCatFilter" onchange="renderAll()" style="flex:1;"></select>
+          <button class="toggle-pill active" id="txHideTransfersBtn" type="button" onclick="toggleHideTransfers()">Umbuchungen aus</button>
+        </div>
+        <div id="txAccountFilterChip"></div>
+      </div>
+
+      <div class="section-label" id="txListLabel">Gemeinsamer Kontoauszug</div>
+      <div class="list-group" id="txList"></div>
+    </section>
+  </div>
+
+  <!-- BOTTOM TAB BAR -->
+  <nav class="tabbar">
+    <button class="tab-btn active" id="tabHome" type="button" onclick="showView('home', 'Home', this)"><span class="ico">⌂</span><span>Home</span></button>
+    <button class="tab-btn" id="tabInsights" type="button" onclick="showView('insights', 'Insights', this)"><span class="ico">◔</span><span>Insights</span></button>
+    <button class="tab-btn" id="tabFixcosts" type="button" onclick="showView('fixcosts', 'Fixkosten', this)"><span class="ico">✓</span><span>Fixkosten</span></button>
+    <button class="tab-btn" id="
