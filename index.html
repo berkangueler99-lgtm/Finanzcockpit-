@@ -1,12 +1,3 @@
-Hier ist die komplette, aktualisierte `index.html` mit allen Verbesserungen direkt eingebaut (deine `DEFAULT_FIREBASE_CONFIG` bleibt unverändert):
-
-* **Keine vorangelegten leeren Konten** – Konten werden erst beim Hochladen der jeweiligen Bankdatei erstellt.
-* **Präzise Bank- & Format-Erkennung** – Sparkasse MT940 (`.sta`, `.mt940`, `.csv.TXT` mit `:20:` / `:61:` / `:86:`), ING-CSV (`Auftraggeber/Empfänger` & `Buchungstag`), N26-CSV (`Empfänger` & `Betrag (EUR)`).
-* **Wiederverwendung bestehender Konten** – über IBAN oder Bankname, sodass keine doppelten Reiter entstehen.
-* **Duplikatschutz** – jede Buchung erhält einen eindeutigen Fingerabdruck (`txKey`), damit beim erneuten Hochladen nichts doppelt gespeichert wird.
-* **Konten & Nutzung in den Einstellungen** – unter **„⋯ → Einstellungen → Konten & Nutzung“** kannst du für jedes Konto separat den **Anzeigenamen** und die **Nutzung / graue Unterzeile** (z. B. *Hauptkonto*, *Tagesgeld*, *Rücklagen*) frei festlegen.
-
-```html
 <!DOCTYPE html>
 <html lang="de">
 <head>
