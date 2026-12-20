@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-palette="slate">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -9,49 +9,101 @@
   <meta name="apple-mobile-web-app-title" content="FinanzCockpit" />
   <meta name="theme-color" content="#DCE3EF" id="metaThemeColor" />
   <style>
-    /* === SLATE / IOS DESIGN SYSTEM (LIGHT & DARK MODE) === */
+    /* === FARBSCHEMATA & iOS-26 GLASS DESIGN SYSTEM === */
     :root {
       --bg: #DCE3EF;
-      --surface: #FFFFFF;
-      --surface-elevated: #F3F6FB;
-      --surface-subtle: #E9EFF8;
-      --nav-bg: rgba(255, 255, 255, 0.9);
+      --bg-grad: radial-gradient(circle at 12% 8%, rgba(152, 169, 196, 0.35), transparent 46%),
+                 radial-gradient(circle at 88% 18%, rgba(83, 102, 132, 0.22), transparent 52%),
+                 #DCE3EF;
+      --surface: rgba(255, 255, 255, 0.72);
+      --surface-solid: #FFFFFF;
+      --surface-elevated: rgba(243, 246, 251, 0.85);
+      --surface-subtle: rgba(233, 239, 248, 0.72);
+      --nav-bg: rgba(255, 255, 255, 0.68);
       --border: rgba(30, 38, 59, 0.14);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.65);
       --text: #111522;
       --text-secondary: rgba(48, 61, 89, 0.72);
       --teal: #303D59;
-      --teal-soft: rgba(83, 102, 132, 0.16);
+      --teal-soft: rgba(83, 102, 132, 0.18);
+      --accent-text: #DCE3EF;
       --red: #C94A5A;
       --amber: #8A6D3B;
-      --shadow: 0 2px 12px rgba(17, 21, 34, 0.06);
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
+      --green-up: #2E9B71;
+      --shadow: 0 8px 28px rgba(17, 21, 34, 0.08);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
     }
 
     html.dark {
       --bg: #111522;
-      --surface: #1E263B;
-      --surface-elevated: #303D59;
-      --surface-subtle: #161C2C;
-      --nav-bg: rgba(30, 38, 59, 0.9);
-      --border: rgba(220, 227, 239, 0.14);
+      --bg-grad: radial-gradient(circle at 12% 8%, rgba(83, 102, 132, 0.28), transparent 45%),
+                 radial-gradient(circle at 88% 20%, rgba(48, 61, 89, 0.42), transparent 52%),
+                 #111522;
+      --surface: rgba(30, 38, 59, 0.66);
+      --surface-solid: #1E263B;
+      --surface-elevated: rgba(48, 61, 89, 0.72);
+      --surface-subtle: rgba(22, 28, 44, 0.75);
+      --nav-bg: rgba(30, 38, 59, 0.68);
+      --border: rgba(220, 227, 239, 0.16);
+      --glass-highlight: inset 0 1px 0 rgba(220, 227, 239, 0.18);
       --text: #DCE3EF;
       --text-secondary: #98A9C4;
       --teal: #98A9C4;
-      --teal-soft: rgba(152, 169, 196, 0.2);
+      --teal-soft: rgba(152, 169, 196, 0.22);
+      --accent-text: #111522;
       --red: #E07A88;
       --amber: #C6A972;
-      --shadow: 0 4px 20px rgba(17, 21, 34, 0.45);
+      --green-up: #4FD1A5;
+      --shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Palette: Ocean Teal (N26-Stil) */
+    html[data-palette="ocean"] {
+      --bg: #EEF3F4;
+      --bg-grad: radial-gradient(circle at 10% 10%, rgba(54, 161, 139, 0.18), transparent 46%), #EEF3F4;
+      --teal: #2A8C78;
+      --teal-soft: rgba(54, 161, 139, 0.18);
+      --accent-text: #FFFFFF;
+    }
+    html[data-palette="ocean"].dark {
+      --bg: #0D1416;
+      --bg-grad: radial-gradient(circle at 10% 10%, rgba(66, 189, 164, 0.18), transparent 46%), #0D1416;
+      --surface: rgba(22, 34, 38, 0.68);
+      --surface-solid: #162226;
+      --nav-bg: rgba(22, 34, 38, 0.72);
+      --teal: #42BDA4;
+      --teal-soft: rgba(66, 189, 164, 0.22);
+      --accent-text: #0D1416;
+    }
+
+    /* Palette: Classic Apple */
+    html[data-palette="classic"] {
+      --bg: #F2F2F7;
+      --bg-grad: radial-gradient(circle at 85% 5%, rgba(0, 122, 255, 0.14), transparent 46%), #F2F2F7;
+      --teal: #007AFF;
+      --teal-soft: rgba(0, 122, 255, 0.14);
+      --accent-text: #FFFFFF;
+    }
+    html[data-palette="classic"].dark {
+      --bg: #000000;
+      --bg-grad: radial-gradient(circle at 85% 5%, rgba(10, 132, 255, 0.18), transparent 48%), #000000;
+      --surface: rgba(28, 28, 30, 0.72);
+      --surface-solid: #1C1C1E;
+      --nav-bg: rgba(28, 28, 30, 0.72);
+      --teal: #0A84FF;
+      --teal-soft: rgba(10, 132, 255, 0.22);
+      --accent-text: #FFFFFF;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
     html { -webkit-text-size-adjust: 100%; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
-      background: var(--bg);
+      background: var(--bg-grad);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       min-height: 100dvh;
@@ -63,16 +115,17 @@
 
     /* === LOGIN OVERLAY === */
     .auth-screen {
-      position: fixed; inset: 0; background: var(--bg); z-index: 300;
+      position: fixed; inset: 0; background: var(--bg-grad); z-index: 300;
       display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
     }
     .auth-screen.hidden { display: none; }
     .auth-card {
       width: 100%; max-width: 390px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 26px; padding: 32px 24px; box-shadow: var(--shadow); text-align: center;
+      backdrop-filter: blur(24px) saturate(165%); -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border-radius: 28px; padding: 32px 24px; box-shadow: var(--shadow), var(--glass-highlight); text-align: center;
     }
     .auth-logo {
-      width: 60px; height: 60px; border-radius: 18px; background: var(--teal); color: #111522;
+      width: 60px; height: 60px; border-radius: 18px; background: var(--teal); color: var(--accent-text);
       font-size: 1.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
       margin: 0 auto 14px; box-shadow: 0 8px 22px rgba(17, 21, 34, 0.25);
     }
@@ -87,6 +140,7 @@
     .app-shell {
       max-width: 960px; margin: 0 auto;
       padding: calc(18px + env(safe-area-inset-top)) 16px calc(114px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
     }
 
     /* Header */
@@ -94,9 +148,9 @@
     .page-title { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
     .sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); margin-top: 2px; }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
-    .dot.online { background: #536684; }
+    .dot.online { background: var(--green-up); }
 
-    /* Unscharfer Hintergrund, nur die untere Leiste bleibt scharf */
+    /* Blur Backdrop bis auf die untere Leiste */
     .fab-backdrop {
       position: fixed; inset: 0; z-index: 70; background: rgba(17, 21, 34, 0.22);
       -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
@@ -105,15 +159,16 @@
     .fab-backdrop.open { opacity: 1; pointer-events: auto; }
     html.dark .fab-backdrop { background: rgba(17, 21, 34, 0.42); }
 
-    /* Floating "..." Menu: Beschriftung UNTER dem Symbol, nichts überlappt */
+    /* Floating "..." Menu */
     .fab-menu { position: relative; z-index: 75; }
     .fab-main {
       width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); font-size: 1.25rem; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow);
-      transition: transform 0.2s ease, background 0.2s ease;
+      background: var(--surface); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      color: var(--text); font-size: 1.25rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: var(--shadow), var(--glass-highlight); transition: transform 0.2s ease;
     }
-    .fab-main.open { transform: rotate(90deg); background: var(--surface-elevated); }
+    .fab-main.open { transform: rotate(90deg); }
     .fab-actions {
       position: absolute; top: 56px; right: 0; left: auto; display: flex; flex-direction: row; align-items: flex-start; gap: 10px;
       opacity: 0; pointer-events: none; transform: translateY(-8px) scale(0.96); transform-origin: top right;
@@ -121,17 +176,31 @@
     }
     .fab-actions.open { opacity: 1; pointer-events: auto; transform: none; }
     .fab-item { flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; width: 96px; background: none; border: none; cursor: pointer; color: var(--text); font-family: inherit; }
-    .fab-label { background: var(--surface); border: 1px solid var(--border); padding: 5px 9px; border-radius: 12px; font-size: 0.74rem; text-align: center; line-height: 1.25; font-weight: 600; box-shadow: var(--shadow); white-space: normal; }
-    .fab-circle { width: 52px; height: 52px; border-radius: 50%; background: var(--teal); color: #111522; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; box-shadow: 0 6px 16px rgba(17, 21, 34, 0.28); }
-    .fab-circle.dark-btn { background: var(--surface-elevated); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); }
+    .fab-label { background: var(--surface-solid); border: 1px solid var(--border); padding: 5px 9px; border-radius: 12px; font-size: 0.74rem; text-align: center; line-height: 1.25; font-weight: 600; box-shadow: var(--shadow); white-space: normal; }
+    .fab-circle { width: 52px; height: 52px; border-radius: 50%; background: var(--teal); color: var(--accent-text); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; box-shadow: 0 6px 18px rgba(17, 21, 34, 0.28); }
+    .fab-circle.dark-btn { background: var(--surface-elevated); color: var(--text); border: 1px solid var(--border); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: var(--shadow), var(--glass-highlight); }
 
-    /* Views */
-    .view { display: none; animation: fadeIn 0.2s ease; }
+    /* Views + Wisch-Animation */
+    .view { display: none; }
     .view.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .view.slide-from-right { animation: slideFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .view.slide-from-left { animation: slideFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes slideFromRight {
+      from { opacity: 0.25; transform: translateX(46px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideFromLeft {
+      from { opacity: 0.25; transform: translateX(-46px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
 
-    /* Cards */
-    .card { background: var(--surface); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+    /* Glass Cards */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(24px) saturate(165%); -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px;
+      border: 1px solid var(--border); box-shadow: var(--shadow), var(--glass-highlight);
+    }
     .section-label { font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin: 22px 6px 8px; }
 
     /* Hero Balance */
@@ -153,37 +222,45 @@
     }
     .bank-icon.sm { width: 26px; height: 26px; border-radius: 8px; font-size: 0.56rem; }
 
-    /* Accounts Grid */
-    .accounts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    /* Accounts Grid + IBAN Pill */
+    .accounts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; }
     .acc-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
-      padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
-      box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease;
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      box-shadow: var(--shadow), var(--glass-highlight); cursor: pointer; transition: transform 0.15s ease;
+      min-width: 0;
     }
     .acc-card:active { transform: scale(0.98); }
     .acc-card.is-hidden { opacity: 0.75; }
-    .acc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .acc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
     .acc-actions { display: flex; align-items: center; gap: 4px; }
     .icon-btn {
-      width: 32px; height: 32px; border-radius: 50%; border: none;
+      width: 30px; height: 30px; border-radius: 50%; border: none;
       background: var(--surface-subtle); color: var(--text-secondary);
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem;
     }
-    .icon-btn:active { opacity: 0.7; }
     .icon-btn.active { color: var(--teal); background: var(--teal-soft); }
-    .acc-name { font-weight: 600; font-size: 0.95rem; }
-    .acc-role { font-size: 0.74rem; color: var(--text-secondary); margin-top: 2px; }
-    .acc-bal { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .acc-name { font-weight: 600; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .acc-role { font-size: 0.73rem; color: var(--text-secondary); margin-top: 1px; }
+    .acc-iban-btn {
+      display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
+      background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text-secondary);
+      border-radius: 8px; padding: 4px 7px; font-size: 0.66rem; font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; cursor: pointer;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .acc-bal { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
     .acc-bal.masked { letter-spacing: 0.1em; color: var(--text-secondary); }
 
-    /* Period Switcher & Swipeable Month Carousel */
+    /* Period Switcher & Month Carousel */
     .period-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
     .period-title { font-weight: 700; font-size: 1.05rem; }
-    .nav-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .nav-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
     .months-carousel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: 4px 2px 14px; scrollbar-width: none; }
     .months-carousel::-webkit-scrollbar { display: none; }
-    .month-card { flex: 0 0 175px; scroll-snap-align: start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease; }
-    .month-card:active { transform: scale(0.97); }
+    .month-card { flex: 0 0 175px; scroll-snap-align: start; background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow), var(--glass-highlight); cursor: pointer; }
     .month-card.current { border-color: var(--teal); }
     .month-card-name { font-weight: 700; font-size: 1rem; margin-bottom: 10px; }
     .month-card-row { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
@@ -192,12 +269,12 @@
     /* Search & Filter Toolbar */
     .filter-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
     .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .toggle-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-subtle); border: 1px solid var(--border); padding: 8px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: var(--text); cursor: pointer; white-space: nowrap; user-select: none; }
+    .toggle-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: var(--text); cursor: pointer; white-space: nowrap; }
     .toggle-pill.active { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
     .filter-chip { display: inline-flex; align-items: center; gap: 8px; background: var(--teal-soft); border: 1px solid var(--teal); color: var(--teal); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 
-    /* Inset Grouped Lists */
-    .list-group { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow); }
+    /* Grouped Lists */
+    .list-group { background: var(--surface); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow), var(--glass-highlight); }
     .list-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--border); gap: 12px; }
     .list-row.clickable { cursor: pointer; }
     .list-row.clickable:active { background: var(--surface-subtle); }
@@ -208,9 +285,8 @@
     .row-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
     .cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
-    /* Checkbox */
-    .ios-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; color: #DCE3EF; cursor: pointer; flex-shrink: 0; transition: all 0.15s ease; }
-    .ios-check.checked { background: #536684; border-color: #536684; }
+    .ios-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; color: #FFFFFF; cursor: pointer; flex-shrink: 0; }
+    .ios-check.checked { background: var(--teal); border-color: var(--teal); color: var(--accent-text); }
 
     /* Forms & Buttons */
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; margin-bottom: 12px; }
@@ -229,47 +305,62 @@
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--teal); }
     textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
 
-    .btn { background: var(--teal); color: #111522; border: none; padding: 12px 18px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.94rem; cursor: pointer; width: 100%; transition: opacity 0.15s; }
-    html:not(.dark) .btn { color: #DCE3EF; }
-    .btn:active { opacity: 0.8; }
+    .btn { background: var(--teal); color: var(--accent-text); border: none; padding: 12px 18px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.94rem; cursor: pointer; width: 100%; }
     .btn-secondary { background: var(--surface-subtle); color: var(--text); border: 1px solid var(--border); }
     .btn-danger { background: rgba(201, 74, 90, 0.16); color: var(--red); border: 1px solid rgba(201, 74, 90, 0.3); }
     .btn-sm { width: auto; padding: 6px 12px; font-size: 0.78rem; border-radius: 999px; }
     .btn-del { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-subtle); color: var(--text-secondary); border: none; font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-    .btn-del:hover { color: var(--red); }
 
-    /* Budget Slider */
     input[type="range"] { -webkit-appearance: none; padding: 0; height: 6px; border-radius: 999px; background: var(--surface-subtle); border: none; }
     input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--teal); cursor: pointer; box-shadow: 0 2px 6px rgba(17, 21, 34, 0.35); }
     .progress-track { height: 10px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; margin: 10px 0 6px; }
     .progress-fill { height: 100%; border-radius: 999px; background: var(--teal); transition: width 0.25s ease; }
 
-    /* Segmented Control */
-    .segmented { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface-subtle); padding: 3px; border-radius: 10px; gap: 3px; }
+    .segmented { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface-subtle); padding: 3px; border-radius: 12px; gap: 3px; }
     .segmented.two-col { grid-template-columns: repeat(2, 1fr); }
-    .seg-btn { background: transparent; border: none; color: var(--text-secondary); font-weight: 600; font-size: 0.82rem; padding: 7px 6px; border-radius: 8px; cursor: pointer; }
-    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(17, 21, 34, 0.16); }
+    .seg-btn { background: transparent; border: none; color: var(--text-secondary); font-weight: 600; font-size: 0.8rem; padding: 7px 6px; border-radius: 9px; cursor: pointer; }
+    .seg-btn.active { background: var(--surface-solid); color: var(--text); box-shadow: 0 1px 6px rgba(17, 21, 34, 0.16); }
 
-    /* Bar Chart & Donut */
-    .bar-row { margin-bottom: 12px; }
+    /* Bar Chart, Donut & Stock Chart */
+    .bar-row { margin-bottom: 12px; cursor: pointer; padding: 4px 6px; border-radius: 10px; transition: background 0.15s; }
+    .bar-row:active { background: var(--surface-subtle); }
     .bar-row:last-child { margin-bottom: 0; }
-    .bar-meta { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 5px; font-weight: 500; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 5px; font-weight: 500; align-items: center; }
     .bar-track { height: 9px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
     .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-    .donut-legend { width: 100%; display: flex; flex-direction: column; gap: 8px; }
-    .donut-legend-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.84rem; gap: 10px; }
+    .donut-legend { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+    .donut-legend-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.84rem; gap: 10px; cursor: pointer; padding: 6px 8px; border-radius: 10px; }
+    .donut-legend-row:active { background: var(--surface-subtle); }
     .donut-legend-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .donut-legend-left span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* Untere Leiste wie bei N26: aktiver Reiter mit Pille, Balken und gefülltem Symbol */
+    .trend-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .trend-badge.up { background: rgba(201, 74, 90, 0.16); color: var(--red); }
+    .trend-badge.down { background: rgba(46, 155, 113, 0.16); color: var(--green-up); }
+    .trend-badge.flat { background: var(--surface-subtle); color: var(--text-secondary); }
+    .stock-chart-box { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 16px; padding: 14px 12px 10px; margin: 12px 0 16px; }
+
+    /* Palette Picker Pills */
+    .palette-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .palette-btn {
+      background: var(--surface-subtle); border: 2px solid transparent; border-radius: 14px;
+      padding: 10px 6px; cursor: pointer; color: var(--text); font-size: 0.76rem; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .palette-btn.active { border-color: var(--teal); background: var(--teal-soft); }
+    .swatch-strip { display: flex; gap: 3px; }
+    .swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.4); }
+
+    /* N26-ähnliche Glas-Tabbar */
     .tabbar {
       position: fixed; bottom: 0; left: 0; right: 0;
-      background: var(--nav-bg); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      background: var(--nav-bg); backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border-top: 1px solid var(--border); box-shadow: var(--glass-highlight);
+      display: flex; justify-content: space-around;
       padding: 6px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 80;
     }
-    .tab-btn { flex: 1; position: relative; background: none; border: none; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.68rem; font-weight: 600; cursor: pointer; padding: 2px 4px; font-family: inherit; transition: color 0.15s; }
+    .tab-btn { flex: 1; position: relative; background: none; border: none; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.68rem; font-weight: 600; cursor: pointer; padding: 2px 4px; font-family: inherit; }
     .tab-ico { width: 60px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; transition: background 0.2s ease; }
     .tab-ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .tab-btn.active { color: var(--teal); font-weight: 700; }
@@ -280,10 +371,18 @@
       margin-left: -16px; border-radius: 0 0 3px 3px; background: var(--teal);
     }
 
-    /* iOS Bottom Sheet */
-    .sheet-backdrop { position: fixed; inset: 0; background: rgba(17, 21, 34, 0.5); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 120; }
+    /* Bottom Sheet (Glass) */
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(17, 21, 34, 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 120; }
     .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
-    .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 88vh; max-height: 88dvh; overscroll-behavior: contain; overflow-y: auto; background: var(--surface); border-radius: 24px 24px 0 0; padding: 10px 20px calc(28px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); z-index: 130; border-top: 1px solid var(--border); }
+    .sheet {
+      position: fixed; left: 0; right: 0; bottom: 0; max-height: 88vh; max-height: 88dvh;
+      overscroll-behavior: contain; overflow-y: auto;
+      background: var(--surface-solid);
+      backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%);
+      border-radius: 26px 26px 0 0; padding: 10px 20px calc(28px + env(safe-area-inset-bottom));
+      transform: translateY(105%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 130; border-top: 1px solid var(--border); box-shadow: var(--glass-highlight);
+    }
     .sheet.open { transform: translateY(0); }
     .sheet.dragging { transition: none; }
     .sheet-handle-area { padding: 4px 0 14px; cursor: grab; touch-action: none; }
@@ -334,7 +433,7 @@
     <header class="topbar">
       <div>
         <div class="page-title" id="pageTitle">Home</div>
-        <div class="sync-badge"><span class="dot" id="statusDot"></span><span id="statusText">Warte auf Login …</span></div>
+        <div class="sync-badge"><span class="dot" id="statusDot"></span><span id="statusText">Lokal</span></div>
       </div>
 
       <div class="fab-menu">
@@ -407,8 +506,8 @@
       </div>
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 6px 8px;">
-        <div class="section-label" id="insCatLabel" style="margin:0;">Ausgaben nach Kategorie</div>
-        <div class="segmented two-col" style="width:168px;">
+        <div class="section-label" id="insCatLabel" style="margin:0;">Ausgaben nach Kategorie (tippen für Verlauf)</div>
+        <div class="segmented two-col" style="width:158px;">
           <button class="seg-btn active" id="chartStyleBar" type="button" onclick="setChartStyle('bar')">Balken</button>
           <button class="seg-btn" id="chartStyleDonut" type="button" onclick="setChartStyle('donut')">Donut</button>
         </div>
@@ -479,6 +578,38 @@
 
   <div class="sheet-backdrop" id="sheetBackdrop" onclick="closeAllSheets()"></div>
 
+  <!-- SHEET: KATEGORIE-DRILLDOWN (AKTIEN-CHART) -->
+  <div class="sheet" id="sheetCategoryDetail">
+    <div class="sheet-handle-area" data-sheet="sheetCategoryDetail"><div class="sheet-handle"></div></div>
+    <div class="sheet-title">
+      <span id="cdTitle">Kategorie</span>
+      <button class="btn-del" type="button" onclick="closeAllSheets()">×</button>
+    </div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div>
+        <div class="hero-label" id="cdPeriodLabel">Zeitraum</div>
+        <div style="font-size:1.95rem;font-weight:700;letter-spacing:-0.03em;margin-top:2px;" id="cdTotalVal">0,00 €</div>
+      </div>
+      <div id="cdTrendBadge" class="trend-badge flat">0 %</div>
+    </div>
+    <div class="stock-chart-box">
+      <svg id="cdStockSvg" viewBox="0 0 320 130" width="100%" height="130"></svg>
+      <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-secondary);margin-top:6px;" id="cdStockAxis"></div>
+    </div>
+    <div class="section-label" style="margin-top:0;">Enthaltene Kosten</div>
+    <div class="list-group" id="cdTxList"></div>
+  </div>
+
+  <!-- SHEET: KONTO-IBAN AUF HOME -->
+  <div class="sheet" id="sheetAccountIban">
+    <div class="sheet-handle-area" data-sheet="sheetAccountIban"><div class="sheet-handle"></div></div>
+    <div class="sheet-title"><span id="ibanSheetTitle">IBAN zuweisen</span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
+    <input type="hidden" id="ibanAccId" value="" />
+    <label class="field-label" for="ibanInputField">IBAN dieses Kontos</label>
+    <input type="text" id="ibanInputField" placeholder="DE00 0000 0000 0000 0000 00" autocomplete="off" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:14px;" />
+    <button class="btn" type="button" onclick="saveAccountIban()">IBAN speichern</button>
+  </div>
+
   <!-- SHEET: MONATS-DETAILS -->
   <div class="sheet" id="sheetMonthDetail">
     <div class="sheet-handle-area" data-sheet="sheetMonthDetail"><div class="sheet-handle"></div></div>
@@ -488,7 +619,7 @@
       <div><div class="mini-label">Ausgaben</div><div class="mini-val red" id="mdExpense">0,00 €</div></div>
       <div><div class="mini-label">Saldo</div><div class="mini-val" id="mdNet">0,00 €</div></div>
     </div>
-    <div class="section-label" style="margin-top:0;">Kategorien</div>
+    <div class="section-label" style="margin-top:0;">Kategorien (tippen für Verlauf)</div>
     <div id="mdCats" style="margin-bottom:16px;"></div>
     <div class="section-label">Buchungen (ohne Umbuchungen)</div>
     <div class="list-group" id="mdTxList"></div>
@@ -521,7 +652,7 @@
     <div class="sheet-handle-area" data-sheet="sheetImport"><div class="sheet-handle"></div></div>
     <div class="sheet-title"><span>CSV / PDF Import</span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
     <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:14px;">
-      1. Zielkonto wählen · 2. Datei auswählen (wird im Hintergrund geprüft, noch nicht gespeichert) · 3. Auf <strong>Fertig &amp; importieren</strong> klicken.
+      1. Zielkonto wählen · 2. Datei auswählen · 3. Auf <strong>Fertig &amp; importieren</strong> klicken.
     </p>
     <div class="form-grid">
       <div><label class="field-label">Zielkonto</label><select id="impAccount" onchange="recheckPendingImport()"></select></div>
@@ -537,10 +668,38 @@
     <div class="sheet-title"><span>Einstellungen</span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
 
     <div class="section-label" style="margin-top:0;">Erscheinungsbild (Hell / Dunkel)</div>
-    <div class="segmented" style="margin-bottom:18px;">
+    <div class="segmented" style="margin-bottom:16px;">
       <button class="seg-btn" data-theme="light" type="button" onclick="setTheme('light')">Hell</button>
       <button class="seg-btn" data-theme="dark" type="button" onclick="setTheme('dark')">Dunkel</button>
       <button class="seg-btn" data-theme="auto" type="button" onclick="setTheme('auto')">System</button>
+    </div>
+
+    <div class="section-label" style="margin-top:0;">Farbkombination</div>
+    <div class="palette-row">
+      <button class="palette-btn" data-palette="slate" type="button" onclick="setPalette('slate')">
+        <span class="swatch-strip">
+          <span class="swatch" style="background:#111522"></span>
+          <span class="swatch" style="background:#303D59"></span>
+          <span class="swatch" style="background:#98A9C4"></span>
+        </span>
+        <span>Slate Navy</span>
+      </button>
+      <button class="palette-btn" data-palette="ocean" type="button" onclick="setPalette('ocean')">
+        <span class="swatch-strip">
+          <span class="swatch" style="background:#0D1416"></span>
+          <span class="swatch" style="background:#2A8C78"></span>
+          <span class="swatch" style="background:#42BDA4"></span>
+        </span>
+        <span>Ocean Teal</span>
+      </button>
+      <button class="palette-btn" data-palette="classic" type="button" onclick="setPalette('classic')">
+        <span class="swatch-strip">
+          <span class="swatch" style="background:#1C1C1E"></span>
+          <span class="swatch" style="background:#007AFF"></span>
+          <span class="swatch" style="background:#DCE3EF"></span>
+        </span>
+        <span>Classic iOS</span>
+      </button>
     </div>
 
     <div class="section-label">Konten &amp; Nutzung</div>
@@ -549,6 +708,7 @@
         <div><label class="field-label">Bank / Kontoname</label><input type="text" id="newAccName" placeholder="z. B. ING Girokonto" /></div>
         <div><label class="field-label">Nutzung (Unterzeile)</label><input type="text" id="newAccRole" placeholder="z. B. Hauptkonto, Tagesgeld" /></div>
       </div>
+      <div style="margin-bottom:8px;"><label class="field-label">IBAN (optional)</label><input type="text" id="newAccIban" placeholder="DE00 0000 0000 …" /></div>
       <div style="display:flex;gap:8px;align-items:flex-end;">
         <div style="flex:1;"><label class="field-label">Kürzel (max. 4 Zeichen)</label><input type="text" id="newAccLabel" maxlength="4" placeholder="ING" /></div>
         <div><label class="field-label">Farbe</label><input type="color" id="newAccColor" class="color-picker" value="#536684" /></div>
@@ -562,10 +722,10 @@
 
     <div class="section-label">Eigene IBANs (Zwischenbuchungen neutral)</div>
     <div class="card" style="padding:14px;margin-bottom:16px;">
-      <label class="field-label">IBANs (komma- oder zeilengetrennt)</label>
+      <label class="field-label">Zusätzliche IBANs (komma- oder zeilengetrennt)</label>
       <textarea id="ownIbansInput" placeholder="DE89 3704 0044 0532 0130 00&#10;DE12 5001 0517 ..." onchange="saveOwnIbans(this.value)"></textarea>
       <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:6px;">
-        Buchungen mit einer eigenen IBAN werden als Umbuchung (neutral) erkannt.
+        Konto-IBANs von der Home-Fläche zählen automatisch ebenfalls als eigene IBAN.
       </div>
     </div>
 
@@ -608,12 +768,16 @@
     const STORAGE_KEY = 'finanzcockpit_ios_v2';
     const FB_CONFIG_KEY = 'finanzcockpit_fb_cfg_v2';
     const THEME_KEY = 'finanzcockpit_theme_v1';
+    const PALETTE_KEY = 'finanzcockpit_palette_v1';
     const nowDate = new Date();
     const today = nowDate.toISOString().slice(0, 10);
     const MONTH_NAMES = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+    const MONTH_SHORT = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    const VIEW_ORDER = ['home', 'insights', 'fixcosts', 'transactions'];
+    let currentViewId = 'home';
 
-    const EYE_OPEN_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-    const EYE_CLOSED_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    const EYE_OPEN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_CLOSED_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
     const ARCHIVE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>';
 
     const DEFAULT_COLORS = {
@@ -673,6 +837,11 @@
     function normalizeIban(iban) {
       return String(iban || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
     }
+    function formatIbanShort(iban) {
+      const n = normalizeIban(iban);
+      if (!n) return '+ IBAN';
+      return n.slice(0, 4) + ' •••• ' + n.slice(-4);
+    }
     function getOwnIbanSet() {
       const fromState = Array.isArray(state.ownIbans) ? state.ownIbans : [];
       const fromAccs = (state.accounts || []).map(a => a.iban).filter(Boolean);
@@ -706,17 +875,37 @@
       return `<span class="bank-icon ${small ? 'sm' : ''}" style="background:${bg};color:${textColor};" title="${acc ? acc.name : accountId}">${label}</span>`;
     }
 
-    /* === KONTO-AKTIONEN === */
+    /* === KONTO-AKTIONEN & IBAN AUF HOME === */
+    function openAccountIbanSheet(id, event) {
+      event.stopPropagation();
+      const acc = state.accounts.find(a => a.id === id);
+      if (!acc) return;
+      document.getElementById('ibanAccId').value = id;
+      document.getElementById('ibanSheetTitle').textContent = `IBAN · ${acc.name}`;
+      document.getElementById('ibanInputField').value = acc.iban || '';
+      openSheet('sheetAccountIban');
+    }
+    function saveAccountIban() {
+      const id = document.getElementById('ibanAccId').value;
+      const acc = state.accounts.find(a => a.id === id);
+      if (!acc) return;
+      acc.iban = normalizeIban(document.getElementById('ibanInputField').value);
+      closeAllSheets();
+      saveAll();
+      renderAll();
+    }
     function addAccount() {
       const name = document.getElementById('newAccName').value.trim();
       const role = document.getElementById('newAccRole').value.trim() || 'Konto';
+      const iban = normalizeIban(document.getElementById('newAccIban').value);
       const label = (document.getElementById('newAccLabel').value.trim() || name.slice(0, 3)).toUpperCase();
       const bg = document.getElementById('newAccColor').value || '#536684';
       if (!name) return;
       const id = 'acc_' + Date.now().toString(36);
-      state.accounts.push({ id, name, role, iban: '', iconLabel: label, iconBg: bg, balance: 0, hidden: false, archived: false });
+      state.accounts.push({ id, name, role, iban, iconLabel: label, iconBg: bg, balance: 0, hidden: false, archived: false });
       document.getElementById('newAccName').value = '';
       document.getElementById('newAccRole').value = '';
+      document.getElementById('newAccIban').value = '';
       document.getElementById('newAccLabel').value = '';
       saveAll(); renderAll();
     }
@@ -741,6 +930,7 @@
       const clean = String(value || '').trim();
       if (field === 'name' && clean) acc.name = clean;
       if (field === 'role') acc.role = clean || 'Konto';
+      if (field === 'iban') acc.iban = normalizeIban(clean);
       if (field === 'iconLabel') acc.iconLabel = (clean || acc.name || '?').slice(0, 4).toUpperCase();
       if (field === 'iconBg' && clean) acc.iconBg = clean;
       saveAll(); renderAll();
@@ -752,17 +942,27 @@
     }
     function clearAccountFilter() { txAccountFilter = ''; renderAll(); }
 
-    /* === THEME === */
+    /* === THEME & FARBKOMBINATION === */
     function applyTheme(mode) {
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const isDark = mode === 'dark' || (mode === 'auto' && prefersDark);
       document.documentElement.classList.toggle('dark', isDark);
-      document.getElementById('metaThemeColor').setAttribute('content', isDark ? '#111522' : '#DCE3EF');
+      const pal = document.documentElement.getAttribute('data-palette') || 'slate';
+      const metaBg = isDark
+        ? (pal === 'ocean' ? '#0D1416' : pal === 'classic' ? '#000000' : '#111522')
+        : (pal === 'ocean' ? '#EEF3F4' : pal === 'classic' ? '#F2F2F7' : '#DCE3EF');
+      document.getElementById('metaThemeColor').setAttribute('content', metaBg);
       document.querySelectorAll('.seg-btn[data-theme]').forEach(btn => btn.classList.toggle('active', btn.dataset.theme === mode));
     }
     function setTheme(mode) { localStorage.setItem(THEME_KEY, mode); applyTheme(mode); }
+    function applyPalette(pal) {
+      document.documentElement.setAttribute('data-palette', pal);
+      document.querySelectorAll('.palette-btn[data-palette]').forEach(btn => btn.classList.toggle('active', btn.dataset.palette === pal));
+      applyTheme(localStorage.getItem(THEME_KEY) || 'auto');
+    }
+    function setPalette(pal) { localStorage.setItem(PALETTE_KEY, pal); applyPalette(pal); }
 
-    /* === INSIGHTS === */
+    /* === INSIGHTS & KATEGORIE-DRILLDOWN (AKTIEN-CHART) === */
     function setInsightMode(mode) {
       insightMode = mode;
       document.getElementById('insTabMonth').classList.toggle('active', mode === 'month');
@@ -795,7 +995,10 @@
       if (!entries.length) return '<div class="empty">Keine Ausgaben in diesem Zeitraum erfasst.</div>';
       if (chartStyle === 'bar') {
         const maxCat = entries[0][1] || 1;
-        return entries.map(([cat, val]) => `<div class="bar-row"><div class="bar-meta"><span>${cat}</span><span>${fmt(val)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${(val / maxCat) * 100}%;background:${getCatColor(cat)};"></div></div></div>`).join('');
+        return entries.map(([cat, val]) => {
+          const safeCat = cat.replace(/'/g, "\\'");
+          return `<div class="bar-row" onclick="openCategoryDetail('${safeCat}')"><div class="bar-meta"><span>${cat}</span><span>${fmt(val)} ›</span></div><div class="bar-track"><div class="bar-fill" style="width:${(val / maxCat) * 100}%;background:${getCatColor(cat)};"></div></div></div>`;
+        }).join('');
       }
       const radius = 58;
       const circumference = 2 * Math.PI * radius;
@@ -804,16 +1007,101 @@
         const frac = totalExp > 0 ? val / totalExp : 0;
         const dash = frac * circumference;
         const color = getCatColor(cat);
-        const circle = `<circle cx="80" cy="80" r="${radius}" fill="none" stroke="${color}" stroke-width="20" stroke-dasharray="${dash} ${circumference}" stroke-dashoffset="${-offset}" transform="rotate(-90 80 80)"/>`;
+        const safeCat = cat.replace(/'/g, "\\'");
+        const circle = `<circle cx="80" cy="80" r="${radius}" fill="none" stroke="${color}" stroke-width="20" stroke-dasharray="${dash} ${circumference}" stroke-dashoffset="${-offset}" transform="rotate(-90 80 80)" style="cursor:pointer;" onclick="openCategoryDetail('${safeCat}')"/>`;
         offset += dash;
         return circle;
       }).join('');
       const legend = entries.map(([cat, val]) => {
         const pct = totalExp > 0 ? Math.round((val / totalExp) * 100) : 0;
-        return `<div class="donut-legend-row"><div class="donut-legend-left"><span class="cat-dot" style="background:${getCatColor(cat)};"></span><span>${cat}</span></div><strong>${fmt(val)} (${pct}%)</strong></div>`;
+        const safeCat = cat.replace(/'/g, "\\'");
+        return `<div class="donut-legend-row" onclick="openCategoryDetail('${safeCat}')"><div class="donut-legend-left"><span class="cat-dot" style="background:${getCatColor(cat)};"></span><span>${cat}</span></div><strong>${fmt(val)} (${pct}%) ›</strong></div>`;
       }).join('');
       return `<div class="donut-wrap"><svg viewBox="0 0 160 160" width="170" height="170" aria-label="Kategorien Donut-Diagramm">${segments}<text x="80" y="76" text-anchor="middle" fill="var(--text-secondary)" font-size="10" font-weight="600">Gesamt</text><text x="80" y="94" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">${fmt(totalExp)}</text></svg><div class="donut-legend">${legend}</div></div>`;
     }
+
+    function openCategoryDetail(category) {
+      const isYear = insightMode === 'year';
+      const curPrefix = isYear ? `${insightYear}-` : `${insightYear}-${String(insightMonth + 1).padStart(2, '0')}`;
+      const prevYear = insightMonth === 0 ? insightYear - 1 : insightYear;
+      const prevMonth = insightMonth === 0 ? 11 : insightMonth - 1;
+      const prevPrefix = isYear ? `${insightYear - 1}-` : `${prevYear}-${String(prevMonth + 1).padStart(2, '0')}`;
+
+      const curTxs = state.transactions.filter(t => !t.isTransfer && t.category === category && Number(t.amount || 0) < 0 && (t.date || '').startsWith(curPrefix));
+      const prevTxs = state.transactions.filter(t => !t.isTransfer && t.category === category && Number(t.amount || 0) < 0 && (t.date || '').startsWith(prevPrefix));
+      const curTotal = curTxs.reduce((s, t) => s + Math.abs(Number(t.amount || 0)), 0);
+      const prevTotal = prevTxs.reduce((s, t) => s + Math.abs(Number(t.amount || 0)), 0);
+
+      document.getElementById('cdTitle').textContent = category;
+      document.getElementById('cdPeriodLabel').textContent = isYear ? `Jahr ${insightYear}` : `${MONTH_NAMES[insightMonth]} ${insightYear}`;
+      document.getElementById('cdTotalVal').textContent = fmt(curTotal);
+
+      const badge = document.getElementById('cdTrendBadge');
+      if (prevTotal <= 0 && curTotal > 0) {
+        badge.className = 'trend-badge up';
+        badge.textContent = '▲ Neu im Vergleich';
+      } else if (prevTotal > 0) {
+        const diffPct = Math.round(((curTotal - prevTotal) / prevTotal) * 100);
+        if (diffPct > 0) {
+          badge.className = 'trend-badge up';
+          badge.textContent = `▲ +${diffPct} % vs. Vorperiode`;
+        } else if (diffPct < 0) {
+          badge.className = 'trend-badge down';
+          badge.textContent = `▼ ${diffPct} % vs. Vorperiode`;
+        } else {
+          badge.className = 'trend-badge flat';
+          badge.textContent = '→ 0 % unverändert';
+        }
+      } else {
+        badge.className = 'trend-badge flat';
+        badge.textContent = '→ Keine Vergleichswerte';
+      }
+
+      // Aktien-Liniendiagramm: letzte 6 Monate bis zum ausgewählten Monat
+      const series = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(insightYear, isYear ? 11 - i : insightMonth - i, 1);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const val = state.transactions
+          .filter(t => !t.isTransfer && t.category === category && Number(t.amount || 0) < 0 && (t.date || '').startsWith(key))
+          .reduce((s, t) => s + Math.abs(Number(t.amount || 0)), 0);
+        series.push({ label: MONTH_SHORT[d.getMonth()], val });
+      }
+      const maxV = Math.max(...series.map(p => p.val), 10);
+      const isRising = series[series.length - 1].val > series[0].val;
+      const lineColor = isRising ? 'var(--red)' : 'var(--green-up)';
+      const gradColor = isRising ? '#C94A5A' : '#2E9B71';
+      const coords = series.map((p, idx) => {
+        const x = 14 + (idx / (series.length - 1)) * 292;
+        const y = 112 - (p.val / maxV) * 88;
+        return { x, y, val: p.val };
+      });
+      const poly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const areaPath = `M ${coords[0].x.toFixed(1)},118 L ` + coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' L ') + ` L ${coords[coords.length - 1].x.toFixed(1)},118 Z`;
+      const dots = coords.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="${lineColor}"/>`).join('');
+
+      document.getElementById('cdStockSvg').innerHTML = `
+        <defs>
+          <linearGradient id="cdGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${gradColor}" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="${gradColor}" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="14" y1="118" x2="306" y2="118" stroke="var(--border)" stroke-width="1"/>
+        <path d="${areaPath}" fill="url(#cdGrad)"/>
+        <polyline points="${poly}" fill="none" stroke="${lineColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        ${dots}
+      `;
+      document.getElementById('cdStockAxis').innerHTML = series.map(p => `<span>${p.label}</span>`).join('');
+
+      const accMap = {}; state.accounts.forEach(a => accMap[a.id] = a.name);
+      document.getElementById('cdTxList').innerHTML = curTxs.length
+        ? curTxs.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(t => `<div class="list-row">${bankIconHtml(t.accountId, true)}<div class="row-main"><div class="row-title"><span>${t.desc}</span></div><div class="row-sub">${t.date} · ${accMap[t.accountId] || t.accountId}${t.iban ? ' · ' + t.iban : ''}</div></div><div class="row-right"><strong class="red">${fmt(t.amount)}</strong></div></div>`).join('')
+        : '<div class="empty">Keine Ausgaben in dieser Kategorie.</div>';
+
+      openSheet('sheetCategoryDetail');
+    }
+
     function openMonthDetail(year, monthIdx) {
       const ym = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
       const txs = state.transactions.filter(t => !t.isTransfer && (t.date || '').startsWith(ym));
@@ -834,6 +1122,7 @@
         : '<div class="empty">Keine Buchungen in diesem Monat.</div>';
       openSheet('sheetMonthDetail');
     }
+
     function renderInsights() {
       const ym = `${insightYear}-${String(insightMonth + 1).padStart(2, '0')}`;
       const yStr = `${insightYear}-`;
@@ -910,14 +1199,25 @@
       closeAllSheets(); document.getElementById('authScreen').classList.remove('hidden'); setStatus(false, 'Abgemeldet');
     }
 
-    /* === NAVIGATION & SHEETS === */
+    /* === NAVIGATION MIT WISCH-ANIMATION & SHEETS === */
     function showView(id, title, btn) {
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.getElementById('view-' + id).classList.add('active');
+      if (id === currentViewId) return;
+      const oldIdx = VIEW_ORDER.indexOf(currentViewId);
+      const newIdx = VIEW_ORDER.indexOf(id);
+      const slideClass = newIdx >= oldIdx ? 'slide-from-right' : 'slide-from-left';
+
+      document.querySelectorAll('.view').forEach(v => { v.classList.remove('active', 'slide-from-right', 'slide-from-left'); });
+      const target = document.getElementById('view-' + id);
+      target.classList.add('active');
+      void target.offsetWidth;
+      target.classList.add(slideClass);
+
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
       document.getElementById('pageTitle').textContent = title;
-      closeFab(); window.scrollTo(0, 0);
+      currentViewId = id;
+      closeFab();
+      window.scrollTo(0, 0);
     }
     function setFab(open) {
       ['fabMain', 'fabActions', 'fabBackdrop'].forEach(id => document.getElementById(id).classList.toggle('open', open));
@@ -982,7 +1282,11 @@
                 <button class="icon-btn" type="button" title="Konto archivieren" onclick="archiveAccount('${a.id}', event)">${ARCHIVE_SVG}</button>
               </div>
             </div>
-            <div><div class="acc-name">${a.name}</div><div class="acc-role">${a.role}</div></div>
+            <div>
+              <div class="acc-name">${a.name}</div>
+              <div class="acc-role">${a.role}</div>
+              <button class="acc-iban-btn" type="button" style="margin-top:6px;" onclick="openAccountIbanSheet('${a.id}', event)">${formatIbanShort(a.iban)}</button>
+            </div>
             <div class="acc-bal ${a.hidden ? 'masked' : ''}">${a.hidden ? '•••• €' : fmt(balances[a.id])}</div>
           </div>
         `).join('')
@@ -1008,6 +1312,9 @@
               <input type="text" value="${(a.role || '').replace(/"/g, '&quot;')}" placeholder="Nutzung (z. B. Hauptkonto, Tagesgeld, Rücklagen)"
                 onchange="updateAccountMeta('${a.id}', 'role', this.value)"
                 style="padding:8px 10px;font-size:0.84rem;" />
+              <input type="text" value="${(a.iban || '').replace(/"/g, '&quot;')}" placeholder="IBAN (optional)"
+                onchange="updateAccountMeta('${a.id}', 'iban', this.value)"
+                style="padding:8px 10px;font-size:0.82rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;" />
             </div>
           `).join('')
           : '<div class="empty" style="padding:10px;">Noch keine Konten angelegt.</div>';
@@ -1112,15 +1419,7 @@
       const iban = document.getElementById('txIban').value.trim();
       const isTransfer = rawCat === 'Umbuchung' || isOwnTransfer(desc, iban);
       const category = isTransfer ? 'Umbuchung' : rawCat;
-      const tx = {
-        date: document.getElementById('txDate').value || today,
-        accountId,
-        category,
-        desc,
-        iban,
-        amount: amt,
-        isTransfer
-      };
+      const tx = { date: document.getElementById('txDate').value || today, accountId, category, desc, iban, amount: amt, isTransfer };
       tx.txKey = buildTxKey(tx);
       state.transactions.push(tx);
       document.getElementById('txAmount').value = ''; document.getElementById('txDesc').value = ''; document.getElementById('txIban').value = '';
@@ -1176,7 +1475,7 @@
     function setCategoryColor(cat, color) { if (!state.categoryColors) state.categoryColors = {}; state.categoryColors[cat] = color; saveAll(); renderAll(); }
     function deleteCat(idx) { state.categories.splice(idx, 1); saveAll(); renderAll(); }
 
-    /* === IMPORT MIT VORSCHAU, FERTIG-BUTTON & ABGLEICH === */
+    /* === IMPORT === */
     function buildTxKey(tx) {
       const date = String(tx.date || '').trim();
       const amt = Number(tx.amount || 0).toFixed(2);
@@ -1185,148 +1484,72 @@
       const iban = String(tx.iban || '').replace(/\s+/g, '').toUpperCase();
       return `${date}|${amt}|${acc}|${desc}|${iban}`;
     }
-
-    function getExistingTxKeys() {
-      const set = new Set();
-      state.transactions.forEach(t => set.add(t.txKey || buildTxKey(t)));
-      return set;
-    }
-
+    function getExistingTxKeys() { const set = new Set(); state.transactions.forEach(t => set.add(t.txKey || buildTxKey(t))); return set; }
     async function handleUniversalImport(input) {
       const file = input.files[0]; if (!file) return;
       const accId = document.getElementById('impAccount').value;
       const preview = document.getElementById('impPreview');
       const btn = document.getElementById('impConfirmBtn');
-
-      if (!accId) {
-        preview.textContent = 'Bitte lege zuerst unter „Einstellungen → Konten & Nutzung“ ein Konto an.';
-        btn.style.display = 'none';
-        input.value = '';
-        return;
-      }
-
-      preview.textContent = 'Analysiere Datei im Hintergrund …';
-      btn.style.display = 'none';
-      pendingImportTxs = [];
-
+      if (!accId) { preview.textContent = 'Bitte lege zuerst unter „Einstellungen → Konten & Nutzung“ ein Konto an.'; btn.style.display = 'none'; input.value = ''; return; }
+      preview.textContent = 'Analysiere Datei im Hintergrund …'; btn.style.display = 'none'; pendingImportTxs = [];
       try {
         let parsed = [];
-        if (file.name.toLowerCase().endsWith('.pdf')) {
-          parsed = await parsePdfToTxs(file);
-        } else {
+        if (file.name.toLowerCase().endsWith('.pdf')) parsed = await parsePdfToTxs(file);
+        else {
           const text = await readFileAsText(file);
-          if (/:20:/.test(text.slice(0, 1500)) && /:61:/.test(text.slice(0, 1500))) {
-            parsed = parseMt940ToTxs(text);
-          } else {
-            parsed = parseCsvToTxs(text);
-          }
+          parsed = (/:20:/.test(text.slice(0, 1500)) && /:61:/.test(text.slice(0, 1500))) ? parseMt940ToTxs(text) : parseCsvToTxs(text);
         }
-        pendingImportTxs = parsed;
-        recheckPendingImport();
-      } catch (e) {
-        preview.textContent = 'Fehler beim Einlesen: ' + e.message;
-      }
+        pendingImportTxs = parsed; recheckPendingImport();
+      } catch (e) { preview.textContent = 'Fehler beim Einlesen: ' + e.message; }
       input.value = '';
     }
-
     function recheckPendingImport() {
       const preview = document.getElementById('impPreview');
       const btn = document.getElementById('impConfirmBtn');
       const accId = document.getElementById('impAccount').value;
-      if (!pendingImportTxs.length || !accId) {
-        btn.style.display = 'none';
-        return;
-      }
-
+      if (!pendingImportTxs.length || !accId) { btn.style.display = 'none'; return; }
       const existingKeys = getExistingTxKeys();
       let newCount = 0, dupCount = 0;
       const dates = pendingImportTxs.map(t => t.date).filter(Boolean).sort();
-
       pendingImportTxs.forEach(t => {
         const key = buildTxKey(Object.assign({}, t, { accountId: accId }));
-        if (existingKeys.has(key)) dupCount++;
-        else { existingKeys.add(key); newCount++; }
+        if (existingKeys.has(key)) dupCount++; else { existingKeys.add(key); newCount++; }
       });
-
       const rangeText = dates.length ? `Zeitraum: ${dates[0]} bis ${dates[dates.length - 1]}` : '';
-      preview.innerHTML =
-        `<strong>${pendingImportTxs.length}</strong> Buchungen erkannt${rangeText ? ' · ' + rangeText : ''}<br>` +
-        `<span style="color:var(--teal);font-weight:600;">${newCount} neue Buchungen</span> werden übernommen` +
-        (dupCount > 0 ? ` · <strong>${dupCount} Duplikate</strong> werden automatisch übersprungen.` : '.');
-
+      preview.innerHTML = `<strong>${pendingImportTxs.length}</strong> Buchungen erkannt${rangeText ? ' · ' + rangeText : ''}<br><span style="color:var(--teal);font-weight:600;">${newCount} neue Buchungen</span> werden übernommen` + (dupCount > 0 ? ` · <strong>${dupCount} Duplikate</strong> werden automatisch übersprungen.` : '.');
       btn.style.display = newCount > 0 ? 'block' : 'none';
       btn.textContent = `Fertig & ${newCount} Buchungen importieren`;
     }
-
     function confirmPendingImport() {
       const accId = document.getElementById('impAccount').value;
       if (!accId || !pendingImportTxs.length) return;
-
       const existingKeys = getExistingTxKeys();
       let added = 0, skipped = 0;
-
       pendingImportTxs.forEach(t => {
         const isTransfer = Boolean(t.isTransfer) || isOwnTransfer(t.desc, t.iban);
-        const tx = Object.assign({}, t, {
-          accountId: accId,
-          isTransfer,
-          category: isTransfer ? 'Umbuchung' : (t.category || autoDetectCategory(t.desc || ''))
-        });
+        const tx = Object.assign({}, t, { accountId: accId, isTransfer, category: isTransfer ? 'Umbuchung' : (t.category || autoDetectCategory(t.desc || '')) });
         const key = buildTxKey(tx);
         if (existingKeys.has(key)) { skipped++; return; }
-        tx.txKey = key;
-        state.transactions.push(tx);
-        existingKeys.add(key);
-        added++;
+        tx.txKey = key; state.transactions.push(tx); existingKeys.add(key); added++;
       });
-
       pendingImportTxs = [];
       document.getElementById('impConfirmBtn').style.display = 'none';
-      document.getElementById('impPreview').innerHTML =
-        `<span style="color:var(--teal);font-weight:600;">✓ Fertig: ${added} neue Buchungen gespeichert</span>` +
-        (skipped > 0 ? ` (${skipped} Duplikate übersprungen).` : '.');
-
+      document.getElementById('impPreview').innerHTML = `<span style="color:var(--teal);font-weight:600;">✓ Fertig: ${added} neue Buchungen gespeichert</span>` + (skipped > 0 ? ` (${skipped} Duplikate übersprungen).` : '.');
       saveAll(); renderAll();
     }
-
-    function readFileAsText(file) {
-      return new Promise((resolve, reject) => {
-        const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = () => reject(new Error('Datei konnte nicht gelesen werden')); r.readAsText(file, 'utf-8');
-      });
-    }
+    function readFileAsText(file) { return new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = () => reject(new Error('Datei konnte nicht gelesen werden')); r.readAsText(file, 'utf-8'); }); }
     function parseGermanAmount(str) {
       if (str === null || str === undefined) return NaN;
       let s = String(str).trim().replace(/\s+/g, '').replace(/[€$£]/g, '');
-      const isNegParen = /^\(.*\)$/.test(s);
-      s = s.replace(/[()]/g, '');
-      const hasComma = s.includes(',');
-      const hasDot = s.includes('.');
-
-      if (hasComma && hasDot) {
-        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
-          s = s.replace(/\./g, '').replace(',', '.');
-        } else {
-          s = s.replace(/,/g, '');
-        }
-      } else if (hasComma) {
-        s = s.replace(/\./g, '').replace(',', '.');
-      } else if (hasDot) {
-        const parts = s.split('.');
-        if (!(parts.length === 2 && parts[1].length > 0 && parts[1].length <= 2)) {
-          s = s.replace(/\./g, '');
-        }
-      }
-
+      const isNegParen = /^\(.*\)$/.test(s); s = s.replace(/[()]/g, '');
+      const hasComma = s.includes(','), hasDot = s.includes('.');
+      if (hasComma && hasDot) { s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''); }
+      else if (hasComma) s = s.replace(/\./g, '').replace(',', '.');
+      else if (hasDot) { const parts = s.split('.'); if (!(parts.length === 2 && parts[1].length > 0 && parts[1].length <= 2)) s = s.replace(/\./g, ''); }
       const val = parseFloat(s.replace(/[^\d.-]/g, ''));
-      if (isNaN(val)) return NaN;
-      return isNegParen ? -Math.abs(val) : val;
+      return isNaN(val) ? NaN : (isNegParen ? -Math.abs(val) : val);
     }
-    function normalizeDate(str) {
-      if (!str) return today;
-      const m = String(str).match(/(\d{2})\.(\d{2})\.(\d{2,4})/);
-      if (m) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2]}-${m[1]}`;
-      return str;
-    }
+    function normalizeDate(str) { if (!str) return today; const m = String(str).match(/(\d{2})\.(\d{2})\.(\d{2,4})/); return m ? `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2]}-${m[1]}` : str; }
     function autoDetectCategory(desc) {
       const d = desc.toLowerCase();
       if (/rewe|edeka|lidl|aldi|kaufland|penny|netto/.test(d)) return 'Lebensmittel';
@@ -1336,17 +1559,12 @@
       if (/spotify|netflix|icloud|apple|amazon prime|dazn/.test(d)) return 'Abos';
       return state.categories[0] || 'Sonstiges';
     }
-
     function parseMt940ToTxs(rawText) {
-      const txs = [];
-      const blocks = rawText.split(/\r?\n:61:/);
+      const txs = [], blocks = rawText.split(/\r?\n:61:/);
       for (let i = 1; i < blocks.length; i++) {
-        const block = blocks[i];
-        const m61 = block.match(/^(\d{2})(\d{2})(\d{2})(?:\d{4})?(C|D|CR|DR|RC|RD)([0-9]+,[0-9]{0,2})/i);
+        const block = blocks[i], m61 = block.match(/^(\d{2})(\d{2})(\d{2})(?:\d{4})?(C|D|CR|DR|RC|RD)([0-9]+,[0-9]{0,2})/i);
         if (!m61) continue;
-        const date = `20${m61[1]}-${m61[2]}-${m61[3]}`;
-        const sign = /D/i.test(m61[4]) ? -1 : 1;
-        const amount = sign * parseFloat(m61[5].replace(',', '.'));
+        const date = `20${m61[1]}-${m61[2]}-${m61[3]}`, amount = (/D/i.test(m61[4]) ? -1 : 1) * parseFloat(m61[5].replace(',', '.'));
         const m86 = block.match(/:86:([\s\S]*?)(?=\r?\n:(?:61|62|64|20|25|28)|$)/);
         const desc = m86 ? m86[1].replace(/\r?\n/g, ' ').replace(/\?\d{2}/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) : 'MT940-Buchung';
         const isTransfer = isOwnTransfer(desc, '');
@@ -1354,82 +1572,52 @@
       }
       return txs;
     }
-
     function parseCsvToTxs(rawText) {
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       let headerIdx = -1, sep = ';';
       const colMap = { date: -1, desc: -1, partner: -1, amount: -1, iban: -1 };
-
       for (let i = 0; i < Math.min(lines.length, 25); i++) {
-        const line = lines[i];
-        const testSep = line.split(';').length >= line.split(',').length ? ';' : ',';
+        const line = lines[i], testSep = line.split(';').length >= line.split(',').length ? ';' : ',';
         const cols = line.split(testSep).map(c => c.replace(/^"|"$/g, '').trim().toLowerCase());
         const hasDate = cols.findIndex(c => /buchung|datum|buchungstag|valutadatum|booking date|value date/.test(c));
         const hasAmount = cols.findIndex(c => /betrag|umsatz|amount/.test(c));
         if (hasDate !== -1 && hasAmount !== -1 && cols.length >= 3) {
-          headerIdx = i; sep = testSep;
-          colMap.date = hasDate; colMap.amount = hasAmount;
+          headerIdx = i; sep = testSep; colMap.date = hasDate; colMap.amount = hasAmount;
           colMap.partner = cols.findIndex(c => /auftraggeber|empf[äa]nger|beguenstigter|zahlungspflichtiger|payee|counterparty|name/.test(c));
           colMap.desc = cols.findIndex(c => /verwendungszweck|buchungstext|beschreibung|reference|purpose/.test(c));
           colMap.iban = cols.findIndex(c => /iban|kontonummer|account number/.test(c));
           break;
         }
       }
-
       const txs = [];
-      const start = headerIdx !== -1 ? headerIdx + 1 : 0;
-      for (let i = start; i < lines.length; i++) {
+      for (let i = (headerIdx !== -1 ? headerIdx + 1 : 0); i < lines.length; i++) {
         const parts = lines[i].split(sep).map(p => p.replace(/^"|"$/g, '').trim());
         if (parts.length < 3) continue;
-        const rawDate = colMap.date !== -1 ? parts[colMap.date] : parts[0];
-        const rawAmt = colMap.amount !== -1 ? parts[colMap.amount] : parts[2];
-        const amount = parseGermanAmount(rawAmt);
+        const amount = parseGermanAmount(colMap.amount !== -1 ? parts[colMap.amount] : parts[2]);
         if (isNaN(amount)) continue;
-        const partner = colMap.partner !== -1 ? parts[colMap.partner] : '';
-        const purpose = colMap.desc !== -1 ? parts[colMap.desc] : (parts[1] || '');
+        const desc = [colMap.partner !== -1 ? parts[colMap.partner] : '', colMap.desc !== -1 ? parts[colMap.desc] : (parts[1] || '')].filter(Boolean).join(' – ').slice(0, 120) || 'CSV-Buchung';
         const iban = colMap.iban !== -1 ? parts[colMap.iban] : '';
-        const desc = [partner, purpose].filter(Boolean).join(' – ').slice(0, 120) || 'CSV-Buchung';
         const isTransfer = isOwnTransfer(desc, iban);
-        txs.push({ date: normalizeDate(rawDate), category: isTransfer ? 'Umbuchung' : autoDetectCategory(desc), desc, iban, amount, isTransfer });
+        txs.push({ date: normalizeDate(colMap.date !== -1 ? parts[colMap.date] : parts[0]), category: isTransfer ? 'Umbuchung' : autoDetectCategory(desc), desc, iban, amount, isTransfer });
       }
       return txs;
     }
-
     async function parsePdfToTxs(file) {
       if (!window.pdfjsLib) {
-        await new Promise((res, rej) => {
-          const s = document.createElement('script');
-          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-          s.onload = res; s.onerror = rej; document.head.appendChild(s);
-        });
+        await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       }
-      const buf = await file.arrayBuffer();
-      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
       let fullText = '';
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await pdf.getPage(p);
-        const content = await page.getTextContent();
-        fullText += content.items.map(it => it.str).join(' ') + '\n';
-      }
-      const txs = [];
-      const regex = /(\d{2}\.\d{2}\.\d{2,4})\s+(.{4,100}?)\s+([+-]?\d{1,3}(?:[.,]\d{3})*[.,]\d{2})/g;
+      for (let p = 1; p <= pdf.numPages; p++) { const content = await (await pdf.getPage(p)).getTextContent(); fullText += content.items.map(it => it.str).join(' ') + '\n'; }
+      const txs = [], regex = /(\d{2}\.\d{2}\.\d{2,4})\s+(.{4,100}?)\s+([+-]?\d{1,3}(?:[.,]\d{3})*[.,]\d{2})/g;
       let m;
       while ((m = regex.exec(fullText)) !== null) {
-        const desc = m[2].replace(/\s+/g, ' ').trim();
-        const amount = parseGermanAmount(m[3]);
+        const desc = m[2].replace(/\s+/g, ' ').trim(), amount = parseGermanAmount(m[3]);
         if (isNaN(amount)) continue;
-        const ibanMatch = desc.match(/[A-Z]{2}\d{2}(?:\s?\d{4}){4,5}/);
-        const iban = ibanMatch ? ibanMatch[0].replace(/\s+/g, '') : '';
+        const ibanMatch = desc.match(/[A-Z]{2}\d{2}(?:\s?\d{4}){4,5}/), iban = ibanMatch ? ibanMatch[0].replace(/\s+/g, '') : '';
         const isTransfer = isOwnTransfer(desc, iban);
-        txs.push({
-          date: normalizeDate(m[1]),
-          category: isTransfer ? 'Umbuchung' : autoDetectCategory(desc),
-          desc,
-          iban,
-          amount,
-          isTransfer
-        });
+        txs.push({ date: normalizeDate(m[1]), category: isTransfer ? 'Umbuchung' : autoDetectCategory(desc), desc, iban, amount, isTransfer });
       }
       return txs;
     }
@@ -1441,8 +1629,7 @@
       return JSON.parse(cleaned.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":').replace(/'/g, '"').replace(/,\s*}/g, '}'));
     }
     function connectFirebaseFromInput() {
-      const raw = document.getElementById('firebaseConfigInput').value.trim();
-      const msg = document.getElementById('fbMsg');
+      const raw = document.getElementById('firebaseConfigInput').value.trim(), msg = document.getElementById('fbMsg');
       if (!raw) { msg.textContent = 'Bitte füge deine firebaseConfig ein.'; return; }
       try { const cfg = parseConfig(raw); localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg)); initFirebase(cfg); }
       catch (e) { msg.textContent = 'Format nicht erkannt. Bitte prüfe die Klammern { ... }.'; }
@@ -1458,15 +1645,8 @@
         fbAuth = authMod.getAuth(app); fbDb = fsMod.getFirestore(app);
         fbDocRef = fsMod.doc(fbDb, 'finanzcockpit', 'main');
         authMod.onAuthStateChanged(fbAuth, (user) => {
-          if (user) {
-            document.getElementById('authScreen').classList.add('hidden');
-            document.getElementById('currentUserEmail').textContent = user.email || user.uid;
-            startFirestoreSync();
-          } else {
-            if (fbUnsub) { fbUnsub(); fbUnsub = null; }
-            document.getElementById('authScreen').classList.remove('hidden');
-            setStatus(false, 'Nicht angemeldet');
-          }
+          if (user) { document.getElementById('authScreen').classList.add('hidden'); document.getElementById('currentUserEmail').textContent = user.email || user.uid; startFirestoreSync(); }
+          else { if (fbUnsub) { fbUnsub(); fbUnsub = null; } document.getElementById('authScreen').classList.remove('hidden'); setStatus(false, 'Nicht angemeldet'); }
         });
         localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(configObj));
         if (msg) msg.textContent = 'Firebase bereit.';
@@ -1478,26 +1658,19 @@
       fbUnsub = fbFsMod.onSnapshot(fbDocRef, snap => {
         if (snap.exists()) {
           const data = snap.data();
-          state = Object.assign(cloneDefault(), data, {
-            ownIbans: Array.isArray(data.ownIbans) ? data.ownIbans : [],
-            categoryColors: Object.assign({}, DEFAULT_COLORS, (data.categoryColors || {}))
-          });
+          state = Object.assign(cloneDefault(), data, { ownIbans: Array.isArray(data.ownIbans) ? data.ownIbans : [], categoryColors: Object.assign({}, DEFAULT_COLORS, (data.categoryColors || {})) });
           saveLocal(); renderAll();
         } else { fbFsMod.setDoc(fbDocRef, state); }
         setStatus(true, 'Firebase verbunden');
       }, () => setStatus(false, 'Zugriff verweigert'));
     }
-    function disconnectFirebase() {
-      if (fbUnsub) fbUnsub(); fbDb = null; fbDocRef = null; localStorage.removeItem(FB_CONFIG_KEY);
-      setStatus(false, 'Lokal'); document.getElementById('fbMsg').textContent = 'Verbindung getrennt.';
-    }
+    function disconnectFirebase() { if (fbUnsub) fbUnsub(); fbDb = null; fbDocRef = null; localStorage.removeItem(FB_CONFIG_KEY); setStatus(false, 'Lokal'); document.getElementById('fbMsg').textContent = 'Verbindung getrennt.'; }
 
     /* === BACKUP === */
     function exportBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'finanzcockpit-backup-' + today + '.json';
-      a.click(); URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = 'finanzcockpit-backup-' + today + '.json'; a.click(); URL.revokeObjectURL(url);
     }
     function importBackup(input) {
       const file = input.files[0]; if (!file) return;
@@ -1505,20 +1678,16 @@
       r.onload = () => {
         try {
           const parsed = JSON.parse(r.result);
-          state = Object.assign(cloneDefault(), parsed, {
-            ownIbans: Array.isArray(parsed.ownIbans) ? parsed.ownIbans : [],
-            categoryColors: Object.assign({}, DEFAULT_COLORS, (parsed.categoryColors || {}))
-          });
+          state = Object.assign(cloneDefault(), parsed, { ownIbans: Array.isArray(parsed.ownIbans) ? parsed.ownIbans : [], categoryColors: Object.assign({}, DEFAULT_COLORS, (parsed.categoryColors || {})) });
           saveAll(); renderAll(); closeAllSheets();
-        }
-        catch (e) { alert('Backup konnte nicht gelesen werden.'); }
+        } catch (e) { alert('Backup konnte nicht gelesen werden.'); }
       };
       r.readAsText(file, 'utf-8');
     }
 
     /* === INIT === */
     document.getElementById('txDate').value = today;
-    applyTheme(localStorage.getItem(THEME_KEY) || 'auto');
+    applyPalette(localStorage.getItem(PALETTE_KEY) || 'slate');
     renderAll();
 
     const DEFAULT_FIREBASE_CONFIG = {
