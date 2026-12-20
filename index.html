@@ -9,19 +9,17 @@
   <meta name="apple-mobile-web-app-title" content="FinanzCockpit" />
   <meta name="theme-color" content="#DCE3EF" id="metaThemeColor" />
   <style>
-    /* === FARBSCHEMATA & iOS-26 GLASS DESIGN SYSTEM === */
+    /* === FARBSCHEMATA & iOS-26 FIELD-GLASS DESIGN SYSTEM === */
     :root {
       --bg: #DCE3EF;
-      --bg-grad: radial-gradient(circle at 12% 8%, rgba(152, 169, 196, 0.35), transparent 46%),
-                 radial-gradient(circle at 88% 18%, rgba(83, 102, 132, 0.22), transparent 52%),
-                 #DCE3EF;
-      --surface: rgba(255, 255, 255, 0.72);
+      --surface: #FFFFFF;
       --surface-solid: #FFFFFF;
-      --surface-elevated: rgba(243, 246, 251, 0.85);
-      --surface-subtle: rgba(233, 239, 248, 0.72);
-      --nav-bg: rgba(255, 255, 255, 0.68);
+      --surface-elevated: #F3F6FB;
+      --surface-subtle: #E9EFF8;
+      --glass-field: rgba(255, 255, 255, 0.62);
+      --nav-bg: rgba(255, 255, 255, 0.86);
       --border: rgba(30, 38, 59, 0.14);
-      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.72);
       --text: #111522;
       --text-secondary: rgba(48, 61, 89, 0.72);
       --teal: #303D59;
@@ -38,14 +36,12 @@
 
     html.dark {
       --bg: #111522;
-      --bg-grad: radial-gradient(circle at 12% 8%, rgba(83, 102, 132, 0.28), transparent 45%),
-                 radial-gradient(circle at 88% 20%, rgba(48, 61, 89, 0.42), transparent 52%),
-                 #111522;
-      --surface: rgba(30, 38, 59, 0.66);
+      --surface: #1E263B;
       --surface-solid: #1E263B;
-      --surface-elevated: rgba(48, 61, 89, 0.72);
-      --surface-subtle: rgba(22, 28, 44, 0.75);
-      --nav-bg: rgba(30, 38, 59, 0.68);
+      --surface-elevated: #2A3550;
+      --surface-subtle: #161C2C;
+      --glass-field: rgba(17, 21, 34, 0.58);
+      --nav-bg: rgba(30, 38, 59, 0.86);
       --border: rgba(220, 227, 239, 0.16);
       --glass-highlight: inset 0 1px 0 rgba(220, 227, 239, 0.18);
       --text: #DCE3EF;
@@ -62,17 +58,18 @@
     /* Palette: Ocean Teal (N26-Stil) */
     html[data-palette="ocean"] {
       --bg: #EEF3F4;
-      --bg-grad: radial-gradient(circle at 10% 10%, rgba(54, 161, 139, 0.18), transparent 46%), #EEF3F4;
       --teal: #2A8C78;
       --teal-soft: rgba(54, 161, 139, 0.18);
       --accent-text: #FFFFFF;
     }
     html[data-palette="ocean"].dark {
       --bg: #0D1416;
-      --bg-grad: radial-gradient(circle at 10% 10%, rgba(66, 189, 164, 0.18), transparent 46%), #0D1416;
-      --surface: rgba(22, 34, 38, 0.68);
+      --surface: #162226;
       --surface-solid: #162226;
-      --nav-bg: rgba(22, 34, 38, 0.72);
+      --surface-elevated: #1E2F34;
+      --surface-subtle: #111A1D;
+      --glass-field: rgba(13, 20, 22, 0.62);
+      --nav-bg: rgba(22, 34, 38, 0.86);
       --teal: #42BDA4;
       --teal-soft: rgba(66, 189, 164, 0.22);
       --accent-text: #0D1416;
@@ -81,17 +78,18 @@
     /* Palette: Classic Apple */
     html[data-palette="classic"] {
       --bg: #F2F2F7;
-      --bg-grad: radial-gradient(circle at 85% 5%, rgba(0, 122, 255, 0.14), transparent 46%), #F2F2F7;
       --teal: #007AFF;
       --teal-soft: rgba(0, 122, 255, 0.14);
       --accent-text: #FFFFFF;
     }
     html[data-palette="classic"].dark {
       --bg: #000000;
-      --bg-grad: radial-gradient(circle at 85% 5%, rgba(10, 132, 255, 0.18), transparent 48%), #000000;
-      --surface: rgba(28, 28, 30, 0.72);
+      --surface: #1C1C1E;
       --surface-solid: #1C1C1E;
-      --nav-bg: rgba(28, 28, 30, 0.72);
+      --surface-elevated: #2C2C2E;
+      --surface-subtle: #121214;
+      --glass-field: rgba(28, 28, 30, 0.64);
+      --nav-bg: rgba(28, 28, 30, 0.86);
       --teal: #0A84FF;
       --teal-soft: rgba(10, 132, 255, 0.22);
       --accent-text: #FFFFFF;
@@ -102,8 +100,7 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
-      background: var(--bg-grad);
-      background-attachment: fixed;
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       min-height: 100dvh;
@@ -115,14 +112,13 @@
 
     /* === LOGIN OVERLAY === */
     .auth-screen {
-      position: fixed; inset: 0; background: var(--bg-grad); z-index: 300;
+      position: fixed; inset: 0; background: var(--bg); z-index: 300;
       display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
     }
     .auth-screen.hidden { display: none; }
     .auth-card {
-      width: 100%; max-width: 390px; background: var(--surface); border: 1px solid var(--border);
-      backdrop-filter: blur(24px) saturate(165%); -webkit-backdrop-filter: blur(24px) saturate(165%);
-      border-radius: 28px; padding: 32px 24px; box-shadow: var(--shadow), var(--glass-highlight); text-align: center;
+      width: 100%; max-width: 390px; background: var(--surface-solid); border: 1px solid var(--border);
+      border-radius: 28px; padding: 32px 24px; box-shadow: var(--shadow); text-align: center;
     }
     .auth-logo {
       width: 60px; height: 60px; border-radius: 18px; background: var(--teal); color: var(--accent-text);
@@ -163,10 +159,9 @@
     .fab-menu { position: relative; z-index: 75; }
     .fab-main {
       width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border);
-      background: var(--surface); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      color: var(--text); font-size: 1.25rem; font-weight: 700;
+      background: var(--surface-solid); color: var(--text); font-size: 1.25rem; font-weight: 700;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
-      box-shadow: var(--shadow), var(--glass-highlight); transition: transform 0.2s ease;
+      box-shadow: var(--shadow); transition: transform 0.2s ease;
     }
     .fab-main.open { transform: rotate(90deg); }
     .fab-actions {
@@ -178,7 +173,7 @@
     .fab-item { flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; width: 96px; background: none; border: none; cursor: pointer; color: var(--text); font-family: inherit; }
     .fab-label { background: var(--surface-solid); border: 1px solid var(--border); padding: 5px 9px; border-radius: 12px; font-size: 0.74rem; text-align: center; line-height: 1.25; font-weight: 600; box-shadow: var(--shadow); white-space: normal; }
     .fab-circle { width: 52px; height: 52px; border-radius: 50%; background: var(--teal); color: var(--accent-text); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; box-shadow: 0 6px 18px rgba(17, 21, 34, 0.28); }
-    .fab-circle.dark-btn { background: var(--surface-elevated); color: var(--text); border: 1px solid var(--border); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: var(--shadow), var(--glass-highlight); }
+    .fab-circle.dark-btn { background: var(--surface-elevated); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); }
 
     /* Views + Wisch-Animation */
     .view { display: none; }
@@ -194,12 +189,11 @@
       to { opacity: 1; transform: translateX(0); }
     }
 
-    /* Glass Cards */
+    /* Cards (deckend, damit nur die einzelnen Felder glasig sind) */
     .card {
-      background: var(--surface);
-      backdrop-filter: blur(24px) saturate(165%); -webkit-backdrop-filter: blur(24px) saturate(165%);
+      background: var(--surface-solid);
       border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px;
-      border: 1px solid var(--border); box-shadow: var(--shadow), var(--glass-highlight);
+      border: 1px solid var(--border); box-shadow: var(--shadow);
     }
     .section-label { font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin: 22px 6px 8px; }
 
@@ -225,11 +219,10 @@
     /* Accounts Grid + IBAN Pill */
     .accounts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; }
     .acc-card {
-      background: var(--surface);
-      backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+      background: var(--surface-solid);
       border: 1px solid var(--border); border-radius: var(--radius-md);
       padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-      box-shadow: var(--shadow), var(--glass-highlight); cursor: pointer; transition: transform 0.15s ease;
+      box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s ease;
       min-width: 0;
     }
     .acc-card:active { transform: scale(0.98); }
@@ -246,7 +239,9 @@
     .acc-role { font-size: 0.73rem; color: var(--text-secondary); margin-top: 1px; }
     .acc-iban-btn {
       display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
-      background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text-secondary);
+      background: var(--glass-field); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--border); color: var(--text-secondary);
+      box-shadow: var(--glass-highlight), 0 2px 8px rgba(17, 21, 34, 0.05);
       border-radius: 8px; padding: 4px 7px; font-size: 0.66rem; font-weight: 600;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; cursor: pointer;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -257,24 +252,34 @@
     /* Period Switcher & Month Carousel */
     .period-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
     .period-title { font-weight: 700; font-size: 1.05rem; }
-    .nav-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .nav-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .months-carousel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: 4px 2px 14px; scrollbar-width: none; }
     .months-carousel::-webkit-scrollbar { display: none; }
-    .month-card { flex: 0 0 175px; scroll-snap-align: start; background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow), var(--glass-highlight); cursor: pointer; }
+    .month-card { flex: 0 0 175px; scroll-snap-align: start; background: var(--surface-solid); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow); cursor: pointer; }
     .month-card.current { border-color: var(--teal); }
     .month-card-name { font-weight: 700; font-size: 1rem; margin-bottom: 10px; }
     .month-card-row { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
     .month-card-net { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-weight: 700; font-size: 0.92rem; display: flex; justify-content: space-between; }
 
-    /* Search & Filter Toolbar */
+    /* Search & Filter Toolbar (Glas-Pills) */
     .filter-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
     .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .toggle-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: var(--text); cursor: pointer; white-space: nowrap; }
+    .toggle-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--glass-field); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--border); box-shadow: var(--glass-highlight), 0 3px 12px rgba(17, 21, 34, 0.06);
+      padding: 8px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: var(--text); cursor: pointer; white-space: nowrap;
+    }
     .toggle-pill.active { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
-    .filter-chip { display: inline-flex; align-items: center; gap: 8px; background: var(--teal-soft); border: 1px solid var(--teal); color: var(--teal); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .filter-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--teal-soft); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--teal); box-shadow: var(--glass-highlight), 0 3px 12px rgba(17, 21, 34, 0.06);
+      color: var(--teal); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
 
     /* Grouped Lists */
-    .list-group { background: var(--surface); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow), var(--glass-highlight); }
+    .list-group { background: var(--surface-solid); border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow); }
     .list-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--border); gap: 12px; }
     .list-row.clickable { cursor: pointer; }
     .list-row.clickable:active { background: var(--surface-subtle); }
@@ -288,11 +293,19 @@
     .ios-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; color: #FFFFFF; cursor: pointer; flex-shrink: 0; }
     .ios-check.checked { background: var(--teal); border-color: var(--teal); color: var(--accent-text); }
 
-    /* Forms & Buttons */
+    /* Forms & Buttons (iOS-26 Glas auf einzelnen Feldern) */
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; margin-bottom: 12px; }
     @media (max-width: 480px) { .form-grid { grid-template-columns: 1fr; } }
     label.field-label { display: block; font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
-    input, select, textarea { width: 100%; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text); padding: 11px 12px; border-radius: var(--radius-sm); font-size: 0.94rem; font-family: inherit; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--glass-field);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--border);
+      box-shadow: var(--glass-highlight), 0 2px 10px rgba(17, 21, 34, 0.05);
+      color: var(--text); padding: 11px 12px; border-radius: var(--radius-sm); font-size: 0.94rem; font-family: inherit;
+    }
     input:not([type=range]):not([type=color]):not([type=file]), select, textarea {
       font-size: 16px; -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%;
     }
@@ -311,7 +324,7 @@
     .btn-sm { width: auto; padding: 6px 12px; font-size: 0.78rem; border-radius: 999px; }
     .btn-del { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-subtle); color: var(--text-secondary); border: none; font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 
-    input[type="range"] { -webkit-appearance: none; padding: 0; height: 6px; border-radius: 999px; background: var(--surface-subtle); border: none; }
+    input[type="range"] { -webkit-appearance: none; padding: 0; height: 6px; border-radius: 999px; background: var(--surface-subtle); border: none; box-shadow: none; backdrop-filter: none; }
     input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--teal); cursor: pointer; box-shadow: 0 2px 6px rgba(17, 21, 34, 0.35); }
     .progress-track { height: 10px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; margin: 10px 0 6px; }
     .progress-fill { height: 100%; border-radius: 999px; background: var(--teal); transition: width 0.25s ease; }
@@ -319,7 +332,10 @@
     .segmented { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface-subtle); padding: 3px; border-radius: 12px; gap: 3px; }
     .segmented.two-col { grid-template-columns: repeat(2, 1fr); }
     .seg-btn { background: transparent; border: none; color: var(--text-secondary); font-weight: 600; font-size: 0.8rem; padding: 7px 6px; border-radius: 9px; cursor: pointer; }
-    .seg-btn.active { background: var(--surface-solid); color: var(--text); box-shadow: 0 1px 6px rgba(17, 21, 34, 0.16); }
+    .seg-btn.active {
+      background: var(--glass-field); backdrop-filter: blur(16px) saturate(155%); -webkit-backdrop-filter: blur(16px) saturate(155%);
+      color: var(--text); box-shadow: var(--glass-highlight), 0 1px 6px rgba(17, 21, 34, 0.14);
+    }
 
     /* Bar Chart, Donut & Stock Chart */
     .bar-row { margin-bottom: 12px; cursor: pointer; padding: 4px 6px; border-radius: 10px; transition: background 0.15s; }
@@ -339,24 +355,30 @@
     .trend-badge.up { background: rgba(201, 74, 90, 0.16); color: var(--red); }
     .trend-badge.down { background: rgba(46, 155, 113, 0.16); color: var(--green-up); }
     .trend-badge.flat { background: var(--surface-subtle); color: var(--text-secondary); }
-    .stock-chart-box { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 16px; padding: 14px 12px 10px; margin: 12px 0 16px; }
+    .stock-chart-box {
+      background: var(--glass-field); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--border); box-shadow: var(--glass-highlight), 0 4px 14px rgba(17, 21, 34, 0.06);
+      border-radius: 16px; padding: 14px 12px 10px; margin: 12px 0 16px;
+    }
 
     /* Palette Picker Pills */
     .palette-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
     .palette-btn {
-      background: var(--surface-subtle); border: 2px solid transparent; border-radius: 14px;
+      background: var(--glass-field); backdrop-filter: blur(16px) saturate(155%); -webkit-backdrop-filter: blur(16px) saturate(155%);
+      border: 2px solid transparent; border-radius: 14px;
       padding: 10px 6px; cursor: pointer; color: var(--text); font-size: 0.76rem; font-weight: 600;
       display: flex; flex-direction: column; align-items: center; gap: 6px;
+      box-shadow: var(--glass-highlight);
     }
     .palette-btn.active { border-color: var(--teal); background: var(--teal-soft); }
     .swatch-strip { display: flex; gap: 3px; }
     .swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.4); }
 
-    /* N26-ähnliche Glas-Tabbar */
+    /* Tabbar */
     .tabbar {
       position: fixed; bottom: 0; left: 0; right: 0;
-      background: var(--nav-bg); backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%);
-      border-top: 1px solid var(--border); box-shadow: var(--glass-highlight);
+      background: var(--nav-bg); backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border-top: 1px solid var(--border);
       display: flex; justify-content: space-around;
       padding: 6px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 80;
     }
@@ -371,17 +393,16 @@
       margin-left: -16px; border-radius: 0 0 3px 3px; background: var(--teal);
     }
 
-    /* Bottom Sheet (Glass) */
+    /* Bottom Sheet */
     .sheet-backdrop { position: fixed; inset: 0; background: rgba(17, 21, 34, 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 120; }
     .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
     .sheet {
       position: fixed; left: 0; right: 0; bottom: 0; max-height: 88vh; max-height: 88dvh;
       overscroll-behavior: contain; overflow-y: auto;
       background: var(--surface-solid);
-      backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%);
       border-radius: 26px 26px 0 0; padding: 10px 20px calc(28px + env(safe-area-inset-bottom));
       transform: translateY(105%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 130; border-top: 1px solid var(--border); box-shadow: var(--glass-highlight);
+      z-index: 130; border-top: 1px solid var(--border);
     }
     .sheet.open { transform: translateY(0); }
     .sheet.dragging { transition: none; }
@@ -391,7 +412,7 @@
 
     .cat-color-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
     .cat-color-row:last-child { border-bottom: none; }
-    .color-picker { width: 34px; height: 28px; padding: 0; border: none; border-radius: 6px; background: none; cursor: pointer; }
+    .color-picker { width: 34px; height: 28px; padding: 0; border: none; border-radius: 6px; background: none; cursor: pointer; box-shadow: none; backdrop-filter: none; }
     .empty { padding: 26px 14px; text-align: center; color: var(--text-secondary); font-size: 0.9rem; }
   </style>
 </head>
@@ -1057,7 +1078,6 @@
         badge.textContent = '→ Keine Vergleichswerte';
       }
 
-      // Aktien-Liniendiagramm: letzte 6 Monate bis zum ausgewählten Monat
       const series = [];
       for (let i = 5; i >= 0; i--) {
         const d = new Date(insightYear, isYear ? 11 - i : insightMonth - i, 1);
