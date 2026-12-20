@@ -102,7 +102,7 @@
     }
     .fab-main.open { transform: rotate(90deg); background: var(--surface-elevated); }
     .fab-actions {
-      position: absolute; top: 50px; right: 0; display: flex; flex-direction: column; gap: 10px;
+      position: absolute; top: -1px; right: 50px; display: flex; flex-direction: row-reverse; align-items: center; gap: 10px;
       opacity: 0; pointer-events: none; transform: translateX(10px) scale(0.95);
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
@@ -249,7 +249,7 @@
 
     .cat-color-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
     .cat-color-row:last-child { border-bottom: none; }
-    .color-picker { width: 34px; height: 28px; padding: 0; border: none; border-radius: 6px; background: none; cursor: pointer; }
+    .color-picker { width: 34px; height: 28px; padding: 0; border: none; border-radius: 6px; background: none; cursor: pointer; flex-shrink: 0; }
     .empty { padding: 26px 14px; text-align: center; color: var(--text-secondary); font-size: 0.9rem; }
   </style>
 </head>
@@ -514,6 +514,15 @@
     <div class="section-label">Archivierte Konten</div>
     <div class="card" style="padding:10px 14px;margin-bottom:16px;" id="archivedAccountsList"></div>
 
+    <div class="section-label">Eigene IBANs (Zwischenbuchungen neutral)</div>
+    <div class="card" style="padding:14px;margin-bottom:16px;">
+      <label class="field-label">IBANs (komma- oder zeilengetrennt)</label>
+      <textarea id="ownIbansInput" placeholder="DE89 3704 0044 0532 0130 00&#10;DE12 5001 0517 ..." onchange="saveOwnIbans(this.value)"></textarea>
+      <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:6px;">
+        Buchungen mit einer eigenen IBAN werden als Umbuchung (neutral) erkannt.
+      </div>
+    </div>
+
     <div class="section-label">Kategorien &amp; Farben</div>
     <div class="card" style="padding:12px 16px;margin-bottom:16px;">
       <div style="display:flex;gap:8px;margin-bottom:10px;">
@@ -570,6 +579,7 @@
     const DEFAULT_STATE = {
       budget: 1500,
       accounts: [],
+      ownIbans: [],
       categories: ['Gehalt', 'Lebensmittel', 'Wohnen', 'Mobilität', 'Abos', 'Freizeit', 'Sparen', 'Umbuchung'],
       categoryColors: Object.assign({}, DEFAULT_COLORS),
       transactions: [],
@@ -593,7 +603,10 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return cloneDefault();
         const parsed = JSON.parse(raw);
-        return Object.assign(cloneDefault(), parsed, { categoryColors: Object.assign({}, DEFAULT_COLORS, parsed.categoryColors || {}) });
+        return Object.assign(cloneDefault(), parsed, {
+          ownIbans: Array.isArray(parsed.ownIbans) ? parsed.ownIbans : [],
+          categoryColors: Object.assign({}, DEFAULT_COLORS, parsed.categoryColors || {})
+        });
       } catch (e) { return cloneDefault(); }
     }
     function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
@@ -609,6 +622,34 @@
     }
     function fmt(n) { return Number(n || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' }); }
     function getCatColor(cat) { return (state.categoryColors && state.categoryColors[cat]) || DEFAULT_COLORS[cat] || '#36A18B'; }
+
+    function normalizeIban(iban) {
+      return String(iban || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    }
+    function getOwnIbanSet() {
+      const fromState = Array.isArray(state.ownIbans) ? state.ownIbans : [];
+      const fromAccs = (state.accounts || []).map(a => a.iban).filter(Boolean);
+      return new Set([...fromState, ...fromAccs].map(normalizeIban).filter(Boolean));
+    }
+    function saveOwnIbans(raw) {
+      state.ownIbans = String(raw || '')
+        .split(/[\n,;]+/)
+        .map(normalizeIban)
+        .filter(Boolean);
+      saveAll();
+      renderAll();
+    }
+    function isOwnTransfer(desc, iban) {
+      const ownSet = getOwnIbanSet();
+      const normTxIban = normalizeIban(iban);
+      if (normTxIban && ownSet.has(normTxIban)) return true;
+
+      const textNorm = normalizeIban(desc);
+      for (const own of ownSet) {
+        if (own.length >= 12 && textNorm.includes(own)) return true;
+      }
+      return /umbuchung|übertrag|transfer|eigenübertrag/i.test(String(desc || ''));
+    }
 
     function bankIconHtml(accountId, small) {
       const acc = state.accounts.find(a => a.id === accountId);
@@ -653,6 +694,7 @@
       const clean = String(value || '').trim();
       if (field === 'name' && clean) acc.name = clean;
       if (field === 'role') acc.role = clean || 'Konto';
+      if (field === 'iconLabel') acc.iconLabel = (clean || acc.name || '?').slice(0, 4).toUpperCase();
       if (field === 'iconBg' && clean) acc.iconBg = clean;
       saveAll(); renderAll();
     }
@@ -883,19 +925,22 @@
       if (settingsAccEl) {
         settingsAccEl.innerHTML = activeAccounts.length
           ? activeAccounts.map(a => `
-             <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
-               <div style="display:flex;align-items:center;gap:10px;">
-                 ${bankIconHtml(a.id, true)}
-                 <input type="text" value="${(a.name || '').replace(/"/g, '&quot;')}" placeholder="Kontoname"
-                   onchange="updateAccountMeta('${a.id}', 'name', this.value)"
-                   style="padding:8px 10px;font-size:0.88rem;font-weight:600;flex:1;" />
-                 <input type="color" class="color-picker" value="${a.iconBg || '#36A18B'}"
-                   title="Bank-Farbe ändern"
-                   onchange="updateAccountMeta('${a.id}', 'iconBg', this.value)" />
-               </div>
-               <input type="text" value="${(a.role || '').replace(/"/g, '&quot;')}" placeholder="Nutzung (z. B. Hauptkonto, Tagesgeld, Rücklagen)"
-                 onchange="updateAccountMeta('${a.id}', 'role', this.value)"
-                 style="padding:8px 10px;font-size:0.84rem;" />
+            <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                ${bankIconHtml(a.id, true)}
+                <input type="text" maxlength="4" value="${(a.iconLabel || '').replace(/"/g, '&quot;')}" placeholder="Kürzel"
+                  onchange="updateAccountMeta('${a.id}', 'iconLabel', this.value)"
+                  style="width:68px;padding:8px 8px;font-size:0.82rem;font-weight:700;text-transform:uppercase;" />
+                <input type="text" value="${(a.name || '').replace(/"/g, '&quot;')}" placeholder="Kontoname"
+                  onchange="updateAccountMeta('${a.id}', 'name', this.value)"
+                  style="padding:8px 10px;font-size:0.88rem;font-weight:600;flex:1;" />
+                <input type="color" class="color-picker" value="${a.iconBg || '#36A18B'}"
+                  title="Bank-Farbe ändern"
+                  onchange="updateAccountMeta('${a.id}', 'iconBg', this.value)" />
+              </div>
+              <input type="text" value="${(a.role || '').replace(/"/g, '&quot;')}" placeholder="Nutzung (z. B. Hauptkonto, Tagesgeld, Rücklagen)"
+                onchange="updateAccountMeta('${a.id}', 'role', this.value)"
+                style="padding:8px 10px;font-size:0.84rem;" />
             </div>
           `).join('')
           : '<div class="empty" style="padding:10px;">Noch keine Konten angelegt.</div>';
@@ -915,6 +960,11 @@
           </div>
         `).join('')
         : '<div class="empty" style="padding:10px;">Keine archivierten Konten.</div>';
+
+      const ownEl = document.getElementById('ownIbansInput');
+      if (ownEl && document.activeElement !== ownEl) {
+        ownEl.value = (state.ownIbans || []).join('\n');
+      }
 
       renderInsights();
 
@@ -988,16 +1038,21 @@
     function updateBudget(val) { state.budget = Number(val); saveAll(); renderAll(); }
     function addTransaction() {
       const amt = parseFloat(document.getElementById('txAmount').value); if (isNaN(amt)) return;
-      const cat = document.getElementById('txCategory').value;
+      const rawCat = document.getElementById('txCategory').value;
       const accountId = document.getElementById('txAccount').value;
       if (!accountId) { alert('Bitte lege zuerst unter „Einstellungen → Konten & Nutzung“ ein Konto an.'); return; }
+      const desc = document.getElementById('txDesc').value.trim() || 'Buchung';
+      const iban = document.getElementById('txIban').value.trim();
+      const isTransfer = rawCat === 'Umbuchung' || isOwnTransfer(desc, iban);
+      const category = isTransfer ? 'Umbuchung' : rawCat;
       const tx = {
         date: document.getElementById('txDate').value || today,
         accountId,
-        category: cat,
-        desc: document.getElementById('txDesc').value.trim() || 'Buchung',
-        iban: document.getElementById('txIban').value.trim(),
-        amount: amt, isTransfer: cat === 'Umbuchung'
+        category,
+        desc,
+        iban,
+        amount: amt,
+        isTransfer
       };
       tx.txKey = buildTxKey(tx);
       state.transactions.push(tx);
@@ -1144,7 +1199,12 @@
       let added = 0, skipped = 0;
 
       pendingImportTxs.forEach(t => {
-        const tx = Object.assign({}, t, { accountId: accId });
+        const isTransfer = Boolean(t.isTransfer) || isOwnTransfer(t.desc, t.iban);
+        const tx = Object.assign({}, t, {
+          accountId: accId,
+          isTransfer,
+          category: isTransfer ? 'Umbuchung' : (t.category || autoDetectCategory(t.desc || ''))
+        });
         const key = buildTxKey(tx);
         if (existingKeys.has(key)) { skipped++; return; }
         tx.txKey = key;
@@ -1168,8 +1228,31 @@
       });
     }
     function parseGermanAmount(str) {
-      if (!str) return NaN;
-      return parseFloat(String(str).replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.'));
+      if (str === null || str === undefined) return NaN;
+      let s = String(str).trim().replace(/\s+/g, '').replace(/[€$£]/g, '');
+      const isNegParen = /^\(.*\)$/.test(s);
+      s = s.replace(/[()]/g, '');
+      const hasComma = s.includes(',');
+      const hasDot = s.includes('.');
+
+      if (hasComma && hasDot) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+          s = s.replace(/\./g, '').replace(',', '.');
+        } else {
+          s = s.replace(/,/g, '');
+        }
+      } else if (hasComma) {
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else if (hasDot) {
+        const parts = s.split('.');
+        if (!(parts.length === 2 && parts[1].length > 0 && parts[1].length <= 2)) {
+          s = s.replace(/\./g, '');
+        }
+      }
+
+      const val = parseFloat(s.replace(/[^\d.-]/g, ''));
+      if (isNaN(val)) return NaN;
+      return isNegParen ? -Math.abs(val) : val;
     }
     function normalizeDate(str) {
       if (!str) return today;
@@ -1199,7 +1282,7 @@
         const amount = sign * parseFloat(m61[5].replace(',', '.'));
         const m86 = block.match(/:86:([\s\S]*?)(?=\r?\n:(?:61|62|64|20|25|28)|$)/);
         const desc = m86 ? m86[1].replace(/\r?\n/g, ' ').replace(/\?\d{2}/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) : 'MT940-Buchung';
-        const isTransfer = /umbuchung|übertrag/i.test(desc);
+        const isTransfer = isOwnTransfer(desc, '');
         txs.push({ date, category: isTransfer ? 'Umbuchung' : autoDetectCategory(desc), desc, iban: '', amount, isTransfer });
       }
       return txs;
@@ -1239,7 +1322,7 @@
         const purpose = colMap.desc !== -1 ? parts[colMap.desc] : (parts[1] || '');
         const iban = colMap.iban !== -1 ? parts[colMap.iban] : '';
         const desc = [partner, purpose].filter(Boolean).join(' – ').slice(0, 120) || 'CSV-Buchung';
-        const isTransfer = /umbuchung|übertrag|transfer/i.test(desc);
+        const isTransfer = isOwnTransfer(desc, iban);
         txs.push({ date: normalizeDate(rawDate), category: isTransfer ? 'Umbuchung' : autoDetectCategory(desc), desc, iban, amount, isTransfer });
       }
       return txs;
@@ -1263,19 +1346,20 @@
         fullText += content.items.map(it => it.str).join(' ') + '\n';
       }
       const txs = [];
-      const regex = /(\d{2}\.\d{2}\.\d{2,4})\s+(.{4,100}?)\s+([+-]?\d{1,3}(?:\.\d{3})*,\d{2})/g;
+      const regex = /(\d{2}\.\d{2}\.\d{2,4})\s+(.{4,100}?)\s+([+-]?\d{1,3}(?:[.,]\d{3})*[.,]\d{2})/g;
       let m;
       while ((m = regex.exec(fullText)) !== null) {
         const desc = m[2].replace(/\s+/g, ' ').trim();
         const amount = parseGermanAmount(m[3]);
         if (isNaN(amount)) continue;
         const ibanMatch = desc.match(/[A-Z]{2}\d{2}(?:\s?\d{4}){4,5}/);
-        const isTransfer = /umbuchung|übertrag/i.test(desc);
+        const iban = ibanMatch ? ibanMatch[0].replace(/\s+/g, '') : '';
+        const isTransfer = isOwnTransfer(desc, iban);
         txs.push({
           date: normalizeDate(m[1]),
           category: isTransfer ? 'Umbuchung' : autoDetectCategory(desc),
           desc,
-          iban: ibanMatch ? ibanMatch[0].replace(/\s+/g, '') : '',
+          iban,
           amount,
           isTransfer
         });
@@ -1326,7 +1410,11 @@
       if (fbUnsub) fbUnsub();
       fbUnsub = fbFsMod.onSnapshot(fbDocRef, snap => {
         if (snap.exists()) {
-          state = Object.assign(cloneDefault(), snap.data(), { categoryColors: Object.assign({}, DEFAULT_COLORS, (snap.data().categoryColors || {})) });
+          const data = snap.data();
+          state = Object.assign(cloneDefault(), data, {
+            ownIbans: Array.isArray(data.ownIbans) ? data.ownIbans : [],
+            categoryColors: Object.assign({}, DEFAULT_COLORS, (data.categoryColors || {}))
+          });
           saveLocal(); renderAll();
         } else { fbFsMod.setDoc(fbDocRef, state); }
         setStatus(true, 'Firebase verbunden');
@@ -1348,7 +1436,14 @@
       const file = input.files[0]; if (!file) return;
       const r = new FileReader();
       r.onload = () => {
-        try { state = Object.assign(cloneDefault(), JSON.parse(r.result)); saveAll(); renderAll(); closeAllSheets(); }
+        try {
+          const parsed = JSON.parse(r.result);
+          state = Object.assign(cloneDefault(), parsed, {
+            ownIbans: Array.isArray(parsed.ownIbans) ? parsed.ownIbans : [],
+            categoryColors: Object.assign({}, DEFAULT_COLORS, (parsed.categoryColors || {}))
+          });
+          saveAll(); renderAll(); closeAllSheets();
+        }
         catch (e) { alert('Backup konnte nicht gelesen werden.'); }
       };
       r.readAsText(file, 'utf-8');
@@ -1377,3 +1472,4 @@
   </script>
 </body>
 </html>
+```[cite: 7]
