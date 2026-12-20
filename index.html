@@ -419,6 +419,12 @@
     .acc-card.dragging { position: relative; z-index: 50; opacity: 0.95; border-color: var(--teal); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3); pointer-events: none; transition: none; }
     .accounts-grid.sorting .acc-card:not(.dragging) { animation: wiggle 0.5s ease-in-out infinite alternate; }
     @keyframes wiggle { from { transform: rotate(-0.7deg); } to { transform: rotate(0.7deg); } }
+      .fab-item { width: auto; }
+    :root { --green: #1FA64A; }
+    html.dark { --green: #30D158; }
+    .amt-in { color: var(--green); }
+    .amt-out { color: var(--red); }
+    .amt-neutral { color: var(--text); }
   </style>
 </head>
 <body>
@@ -465,13 +471,11 @@
       <div class="fab-menu">
         <button class="fab-main" id="fabMain" type="button" onclick="toggleFab()" aria-label="Menü">⋯</button>
         <div class="fab-actions" id="fabActions">
-          <button class="fab-item" type="button" onclick="openSheet('sheetImport')">
+          <button class="fab-item" type="button" aria-label="CSV / PDF Import" title="CSV / PDF Import" onclick="openSheet(\'sheetImport\')">
             <span class="fab-circle">↑</span>
-            <span class="fab-label">CSV / PDF Import</span>
           </button>
-          <button class="fab-item" type="button" onclick="openSheet('sheetSettings')">
+          <button class="fab-item" type="button" aria-label="Einstellungen" title="Einstellungen" onclick="openSheet(\'sheetSettings\')">
             <span class="fab-circle dark-btn">⚙</span>
-            <span class="fab-label">Einstellungen</span>
           </button>
         </div>
       </div>
@@ -582,6 +586,7 @@
 
       <div class="filter-bar">
         <input type="search" id="txSearch" placeholder="Suche nach IBAN, Verwendungszweck, Kategorie …" oninput="renderAll()" />
+        <div id="txSearchInfo"></div>
         <div class="filter-row">
           <select id="txCatFilter" onchange="renderAll()" style="flex:1;"></select>
           <button class="toggle-pill active" id="txHideTransfersBtn" type="button" onclick="toggleHideTransfers()">Umbuchungen aus</button>
@@ -755,19 +760,8 @@
       </div>
     </div>
 
-    <div class="section-label">Kategorie-Regeln (Text → Kategorie)</div>
-    <div class="card" style="padding:14px;margin-bottom:16px;">
-      <div class="form-grid" style="margin-bottom:8px;">
-        <div><label class="field-label">Text enthält</label><input type="text" id="ruleText" placeholder="z. B. rewe" /></div>
-        <div><label class="field-label">Kategorie</label><select id="ruleCat"></select></div>
-      </div>
-      <button class="btn" type="button" onclick="addRule()">Regel speichern &amp; anwenden</button>
-      <div id="ruleMsg" style="font-size:0.8rem;color:var(--text-secondary);margin-top:6px;"></div>
-      <div class="section-label" style="margin:14px 0 6px;">Häufig in „Sonstiges“ (tippen zum Übernehmen)</div>
-      <div id="ruleSuggest"></div>
-      <div class="section-label" style="margin:14px 0 6px;">Deine Regeln</div>
-      <div id="ruleList"></div>
-    </div>
+    <div class="section-label">Kategorie-Regeln</div>
+    <button class="btn btn-secondary" type="button" style="margin-bottom:16px;text-align:left;" onclick="openSheet('sheetRules')">Regeln verwalten ›</button>
 
     <div class="section-label">Kategorien &amp; Farben</div>
     <div class="card" style="padding:12px 16px;margin-bottom:16px;">
@@ -802,6 +796,31 @@
         <input type="file" accept=".json" style="display:none;" onchange="importBackup(this)" />
       </label>
     </div>
+  </div>
+
+  <div class="sheet" id="sheetRules">
+    <div class="sheet-handle-area" data-sheet="sheetRules"><div class="sheet-handle"></div></div>
+    <div class="sheet-title"><span><button class="btn-del" type="button" aria-label="Zurück" onclick="openSheet('sheetSettings')">‹</button> Kategorie-Regeln</span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
+    <div class="card" style="padding:14px;margin-bottom:16px;">
+      <div class="form-grid" style="margin-bottom:8px;">
+        <div><label class="field-label">Text enthält</label><input type="text" id="ruleText" placeholder="z. B. rewe" /></div>
+        <div><label class="field-label">Kategorie</label><select id="ruleCat"></select></div>
+      </div>
+      <button class="btn" type="button" onclick="addRule()">Regel speichern &amp; anwenden</button>
+      <div id="ruleMsg" style="font-size:0.8rem;color:var(--text-secondary);margin-top:6px;"></div>
+      <div class="section-label" style="margin:14px 0 6px;">Häufig in „Sonstiges“ (tippen zum Übernehmen)</div>
+      <div id="ruleSuggest"></div>
+      <div class="section-label" style="margin:14px 0 6px;">Deine Regeln</div>
+      <div id="ruleList"></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheetCatBookings">
+    <div class="sheet-handle-area" data-sheet="sheetCatBookings"><div class="sheet-handle"></div></div>
+    <div class="sheet-title"><span><button class="btn-del" type="button" aria-label="Zurück" onclick="openSheet('sheetSettings')">‹</button> <span id="cbTitle">Kategorie</span></span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
+    <div id="cbSummary" style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:10px;"></div>
+    <div class="list-group" id="cbList"></div>
+    <button class="btn btn-danger" id="cbDeleteAll" type="button" style="margin-top:14px;" onclick="deleteAllInCategory()">Alle Buchungen dieser Kategorie löschen</button>
   </div>
 
   <script>
@@ -1154,7 +1173,7 @@
       document.getElementById('mdCats').innerHTML = buildCategoryChartHtml(entries, exp);
       const accMap = {}; state.accounts.forEach(a => accMap[a.id] = a.name);
       document.getElementById('mdTxList').innerHTML = txs.length
-        ? txs.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(t => `<div class="list-row">${bankIconHtml(t.accountId, true)}<div class="row-main"><div class="row-title"><span class="cat-dot" style="background:${getCatColor(t.category)};"></span><span>${esc(t.desc)}</span></div><div class="row-sub">${t.date} · ${esc(accMap[t.accountId] || t.accountId)} · ${esc(t.category)}${t.iban ? ' · ' + esc(t.iban) : ''}</div></div><div class="row-right"><strong class="${t.amount >= 0 ? 'teal' : ''}">${fmt(t.amount)}</strong></div></div>`).join('')
+        ? txs.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(t => `<div class="list-row">${bankIconHtml(t.accountId, true)}<div class="row-main"><div class="row-title"><span class="cat-dot" style="background:${getCatColor(t.category)};"></span><span>${esc(t.desc)}</span></div><div class="row-sub">${t.date} · ${esc(accMap[t.accountId] || t.accountId)} · ${esc(t.category)}${t.iban ? ' · ' + esc(t.iban) : ''}</div></div><div class="row-right"><strong class="${amtClass(t)}">${fmt(t.amount)}</strong></div></div>`).join('')
         : '<div class="empty">Keine Buchungen in diesem Monat.</div>';
       openSheet('sheetMonthDetail');
     }
@@ -1411,7 +1430,7 @@
       const txFiltered = state.transactions.map((t, idx) => ({ t, idx }))
         .filter(({ t }) => {
           if (txAccountFilter && t.accountId !== txAccountFilter) return false;
-          if (hideTransfers && t.isTransfer && !txAccountFilter) return false;
+          if (hideTransfers && t.isTransfer && !txAccountFilter && !txQ) return false;
           if (txCatF && t.category !== txCatF) return false;
           if (!txQ) return true;
           return [t.desc, t.iban, t.category, accMap[t.accountId], t.date].filter(Boolean).join(' ').toLowerCase().includes(txQ);
@@ -1429,14 +1448,14 @@
               <div class="row-title"><span class="cat-dot" style="background:${getCatColor(t.category)};"></span><span>${esc(t.desc)}</span></div>
               <div class="row-sub">${t.date} · ${esc(accMap[t.accountId] || t.accountId)} · ${esc(t.category)}${t.iban ? ' · ' + esc(t.iban) : ''}</div>
             </div>
-            <div class="row-right"><strong class="${t.amount >= 0 ? 'teal' : ''}">${fmt(t.amount)}</strong><button class="btn-del" type="button" onclick="deleteTx(${idx})">×</button></div>
+            <div class="row-right"><strong class="${amtClass(t)}">${fmt(t.amount)}</strong><button class="btn-del" type="button" onclick="deleteTx(${idx})">×</button></div>
           </div>
         `).join('')
         : '<div class="empty">Keine passenden Buchungen gefunden.</div>';
 
       document.getElementById('catColorList').innerHTML = state.categories.map((c, idx) => `
         <div class="cat-color-row">
-          <span style="font-weight:600;font-size:0.9rem;">${c}</span>
+          <span style="font-weight:600;font-size:0.9rem;flex:1;cursor:pointer;" onclick="openCategoryBookings('${jsq(c)}')">${esc(c)} ›</span>
           <div style="display:flex;align-items:center;gap:8px;">
             <input type="color" class="color-picker" value="${getCatColor(c)}" onchange="setCategoryColor('${jsq(c)}', this.value)" />
             <button class="btn-del" type="button" onclick="deleteCat(${idx})">×</button>
@@ -1871,9 +1890,9 @@
     }
     function importSummaryHtml(list) {
       const inc = list.filter(t => t.amount > 0).reduce((s, t) => s + t.amount, 0), out = list.filter(t => t.amount < 0).reduce((s, t) => s + t.amount, 0);
-      return `<br>Summe Eingänge ${fmt(inc)} · Ausgänge ${fmt(out)}<div style="margin-top:8px;">` + list.slice(0, 3).map(t => `<div style="padding:4px 0;border-top:1px solid var(--border);">${esc(t.date)} · ${esc(String(t.desc).slice(0, 60))} · <strong>${fmt(t.amount)}</strong></div>`).join('') + '</div>';
+      return `<br>Summe Eingänge ${fmt(inc)} · Ausgänge ${fmt(out)}<div style="margin-top:8px;">` + list.slice(0, 3).map(t => `<div style="padding:4px 0;border-top:1px solid var(--border);">${esc(t.date)} · ${esc(String(t.desc).slice(0, 60))} · <strong class="${amtClass(t)}">${fmt(t.amount)}</strong></div>`).join('') + '</div>';
     }
-    const _renderAllBase = renderAll; renderAll = function () { _renderAllBase(); renderRules(); };
+    const _renderAllBase = renderAll; renderAll = function () { _renderAllBase(); renderRules(); renderSearchPanel(); };
 
     /* === KONTEN PER LANGEM DRÜCKEN SORTIEREN === */
     (function initAccountSort() {
@@ -1925,6 +1944,40 @@
       grid.addEventListener('contextmenu', e => e.preventDefault());
       document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
     })();
+
+    /* === FARBEN, KATEGORIE-BUCHUNGEN, SUCHE === */
+    function amtClass(t) { return t.isTransfer ? 'amt-neutral' : (Number(t.amount) >= 0 ? 'amt-in' : 'amt-out'); }
+    let cbCat = '', cbArmed = false;
+    function openCategoryBookings(cat) { cbCat = cat; cbArmed = false; renderCategoryBookings(); openSheet('sheetCatBookings'); }
+    function renderCategoryBookings() {
+      const accMap = {}; state.accounts.forEach(a => accMap[a.id] = a.name);
+      const items = state.transactions.map((t, idx) => ({ t, idx })).filter(x => x.t.category === cbCat).sort((a, b) => (b.t.date || '').localeCompare(a.t.date || ''));
+      const sum = items.filter(x => !x.t.isTransfer).reduce((s, x) => s + Number(x.t.amount || 0), 0);
+      document.getElementById('cbTitle').textContent = cbCat;
+      document.getElementById('cbSummary').textContent = `${items.length} Buchungen · Summe ${fmt(sum)}` + (items.length > 300 ? ' · angezeigt: die neuesten 300' : '');
+      document.getElementById('cbList').innerHTML = items.length ? items.slice(0, 300).map(({ t, idx }) => `<div class="list-row">${bankIconHtml(t.accountId, true)}<div class="row-main"><div class="row-title"><span>${esc(t.desc)}</span></div><div class="row-sub">${esc(t.date)} · ${esc(accMap[t.accountId] || t.accountId)}</div></div><div class="row-right"><strong class="${amtClass(t)}">${fmt(t.amount)}</strong><button class="btn-del" type="button" aria-label="Buchung löschen" onclick="deleteTxInCategory(${idx})">×</button></div></div>`).join('') : '<div class="empty">Keine Buchungen in dieser Kategorie.</div>';
+      const b = document.getElementById('cbDeleteAll');
+      b.style.display = items.length ? 'block' : 'none';
+      b.textContent = cbArmed ? `Wirklich alle ${items.length} Buchungen löschen?` : 'Alle Buchungen dieser Kategorie löschen';
+    }
+    function deleteTxInCategory(idx) { state.transactions.splice(idx, 1); saveAll(); renderAll(); renderCategoryBookings(); }
+    function deleteAllInCategory() {
+      if (!cbArmed) { cbArmed = true; renderCategoryBookings(); setTimeout(() => { cbArmed = false; if (document.getElementById('sheetCatBookings').classList.contains('open')) renderCategoryBookings(); }, 4000); return; }
+      state.transactions = state.transactions.filter(t => t.category !== cbCat); cbArmed = false;
+      saveAll(); renderAll(); renderCategoryBookings();
+    }
+    function renderSearchPanel() {
+      const el = document.getElementById('txSearchInfo'); if (!el) return;
+      const q = (document.getElementById('txSearch').value || '').trim().toLowerCase();
+      if (!q) { el.innerHTML = ''; return; }
+      const catF = document.getElementById('txCatFilter').value, accMap = {}; state.accounts.forEach(a => accMap[a.id] = a.name);
+      const hits = state.transactions.filter(t => (!txAccountFilter || t.accountId === txAccountFilter) && (!catF || t.category === catF) && [t.desc, t.iban, t.category, accMap[t.accountId], t.date].filter(Boolean).join(' ').toLowerCase().includes(q));
+      const sum = hits.filter(t => !t.isTransfer).reduce((s, t) => s + Number(t.amount || 0), 0), g = {};
+      hits.forEach(t => { const k = String(t.desc || '').toLowerCase().replace(/[^a-zäöüß0-9 ]+/g, ' ').trim().split(/\s+/).slice(0, 3).join(' '); if (k) g[k] = (g[k] || 0) + 1; });
+      const chips = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `<button class="toggle-pill" type="button" onclick="setTxSearch('${jsq(k)}')">${esc(k)} · ${n}×</button>`).join('');
+      el.innerHTML = `<div class="card" style="padding:12px 14px;margin:0;"><div style="font-size:0.84rem;"><strong>${hits.length}</strong> Buchungen mit „${esc(q)}“ · Summe <strong>${fmt(sum)}</strong></div>${chips ? `<div class="filter-row" style="margin-top:8px;">${chips}</div>` : ''}</div>`;
+    }
+    function setTxSearch(k) { document.getElementById('txSearch').value = k; renderAll(); }
 
     /* === INIT === */
     document.getElementById('txDate').value = today;
