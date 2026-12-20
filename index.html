@@ -414,6 +414,11 @@
     .cat-color-row:last-child { border-bottom: none; }
     .color-picker { width: 34px; height: 28px; padding: 0; border: none; border-radius: 6px; background: none; cursor: pointer; box-shadow: none; backdrop-filter: none; }
     .empty { padding: 26px 14px; text-align: center; color: var(--text-secondary); font-size: 0.9rem; }
+      /* === Konten verschieben === */
+    .acc-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    .acc-card.dragging { position: relative; z-index: 50; opacity: 0.95; border-color: var(--teal); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3); pointer-events: none; transition: none; }
+    .accounts-grid.sorting .acc-card:not(.dragging) { animation: wiggle 0.5s ease-in-out infinite alternate; }
+    @keyframes wiggle { from { transform: rotate(-0.7deg); } to { transform: rotate(0.7deg); } }
   </style>
 </head>
 <body>
@@ -480,7 +485,7 @@
         <div class="hero-sub" id="kpiHiddenNote"></div>
       </div>
 
-      <div class="section-label">Konten &amp; Spaces (tippen für Konto-Buchungen)</div>
+      <div class="section-label">Konten &amp; Spaces (tippen: Buchungen · lange drücken: verschieben)</div>
       <div class="accounts-grid" id="accountsGrid"></div>
     </section>
 
@@ -750,6 +755,20 @@
       </div>
     </div>
 
+    <div class="section-label">Kategorie-Regeln (Text → Kategorie)</div>
+    <div class="card" style="padding:14px;margin-bottom:16px;">
+      <div class="form-grid" style="margin-bottom:8px;">
+        <div><label class="field-label">Text enthält</label><input type="text" id="ruleText" placeholder="z. B. rewe" /></div>
+        <div><label class="field-label">Kategorie</label><select id="ruleCat"></select></div>
+      </div>
+      <button class="btn" type="button" onclick="addRule()">Regel speichern &amp; anwenden</button>
+      <div id="ruleMsg" style="font-size:0.8rem;color:var(--text-secondary);margin-top:6px;"></div>
+      <div class="section-label" style="margin:14px 0 6px;">Häufig in „Sonstiges“ (tippen zum Übernehmen)</div>
+      <div id="ruleSuggest"></div>
+      <div class="section-label" style="margin:14px 0 6px;">Deine Regeln</div>
+      <div id="ruleList"></div>
+    </div>
+
     <div class="section-label">Kategorien &amp; Farben</div>
     <div class="card" style="padding:12px 16px;margin-bottom:16px;">
       <div style="display:flex;gap:8px;margin-bottom:10px;">
@@ -814,7 +833,8 @@
       categories: ['Gehalt', 'Lebensmittel', 'Wohnen', 'Mobilität', 'Abos', 'Freizeit', 'Sparen', 'Umbuchung'],
       categoryColors: Object.assign({}, DEFAULT_COLORS),
       transactions: [],
-      fixcosts: []
+      fixcosts: [],
+      rules: []
     };
 
     let state = loadState();
@@ -842,12 +862,6 @@
       } catch (e) { return cloneDefault(); }
     }
     function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
-    function saveAll() {
-      saveLocal();
-      if (fbDb && fbDocRef && fbFsMod && fbAuth && fbAuth.currentUser) {
-        fbFsMod.setDoc(fbDocRef, state).then(() => setStatus(true, 'Firebase sync')).catch(() => setStatus(false, 'Sync-Fehler'));
-      }
-    }
     function setStatus(online, text) {
       document.getElementById('statusDot').className = online ? 'dot online' : 'dot';
       document.getElementById('statusText').textContent = text;
@@ -1296,7 +1310,7 @@
 
       document.getElementById('accountsGrid').innerHTML = activeAccounts.length
         ? activeAccounts.map(a => `
-          <div class="acc-card ${a.hidden ? 'is-hidden' : ''}" onclick="openAccountTransactions('${a.id}')">
+          <div class="acc-card ${a.hidden ? 'is-hidden' : ''}" data-id="${a.id}" onclick="openAccountTransactions('${a.id}')">
             <div class="acc-top">
               ${bankIconHtml(a.id, false)}
               <div class="acc-actions">
@@ -1540,6 +1554,7 @@
       });
       const rangeText = dates.length ? `Zeitraum: ${dates[0]} bis ${dates[dates.length - 1]}` : '';
       preview.innerHTML = `<strong>${pendingImportTxs.length}</strong> Buchungen erkannt${rangeText ? ' · ' + rangeText : ''}<br><span style="color:var(--teal);font-weight:600;">${newCount} neue Buchungen</span> werden übernommen` + (dupCount > 0 ? ` · <strong>${dupCount} Duplikate</strong> werden automatisch übersprungen.` : '.');
+      preview.innerHTML += importSummaryHtml(pendingImportTxs);
       btn.style.display = newCount > 0 ? 'block' : 'none';
       btn.textContent = `Fertig & ${newCount} Buchungen importieren`;
     }
@@ -1550,7 +1565,8 @@
       let added = 0, skipped = 0;
       pendingImportTxs.forEach(t => {
         const isTransfer = Boolean(t.isTransfer) || isOwnTransfer(t.desc, t.iban);
-        const tx = Object.assign({}, t, { accountId: accId, isTransfer, category: isTransfer ? 'Umbuchung' : (t.category || autoDetectCategory(t.desc || '')) });
+        const tx = Object.assign({}, t, { accountId: accId, isTransfer, category: isTransfer ? 'Umbuchung' : (t.category || autoDetectCategory(t.desc || '', t.amount)) });
+        if (!state.categories.includes(tx.category)) { state.categories.push(tx.category); state.categoryColors[tx.category] = '#8E8E93'; }
         const key = buildTxKey(tx);
         if (takeKey(existingKeys, key)) { skipped++; return; }
         tx.txKey = key; state.transactions.push(tx); added++;
@@ -1573,14 +1589,16 @@
       return isNaN(val) ? NaN : (isNegParen ? -Math.abs(val) : val);
     }
     function normalizeDate(str) { if (!str) return today; const v = String(str).trim(); let m = v.match(/(\d{2})\.(\d{2})\.(\d{2,4})/); if (m) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2]}-${m[1]}`; m = v.match(/^(\d{4}-\d{2}-\d{2})/); return m ? m[1] : v; }
-    function autoDetectCategory(desc) {
+    function autoDetectCategory(desc, amount) {
       const d = desc.toLowerCase();
+      const ruleHit = ruleCategory(d); if (ruleHit) return ruleHit;
       if (/rewe|edeka|lidl|aldi|kaufland|penny|netto/.test(d)) return 'Lebensmittel';
       if (/gehalt|lohn|arbeitgeber/.test(d)) return 'Gehalt';
       if (/miete|strom|gas|stadtwerke|rundfunk/.test(d)) return 'Wohnen';
       if (/tank|aral|shell|esso|db |bahn|adac/.test(d)) return 'Mobilität';
       if (/spotify|netflix|icloud|apple|amazon prime|dazn/.test(d)) return 'Abos';
-      return state.categories[0] || 'Sonstiges';
+      if (/zins|dividend/.test(d)) return 'Zinsen';
+      return Number(amount) > 0 ? 'Gehalt' : 'Sonstiges';
     }
     function parseMt940ToTxs(rawText) {
       const txs = [], blocks = rawText.split(/\r?\n:61:/);
@@ -1591,7 +1609,7 @@
         const m86 = block.match(/:86:([\s\S]*?)(?=\r?\n:(?:61|62|64|20|25|28)|$)/);
         const desc = m86 ? m86[1].replace(/\r?\n/g, ' ').replace(/\?\d{2}/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) : 'MT940-Buchung';
         const isTransfer = isOwnTransfer(desc, '');
-        txs.push({ date, category: isTransfer ? 'Umbuchung' : autoDetectCategory(desc), desc, iban: '', amount, isTransfer });
+        txs.push({ date, category: isTransfer ? 'Umbuchung' : autoDetectCategory(desc, amount), desc, iban: '', amount, isTransfer });
       }
       return txs;
     }
@@ -1611,15 +1629,17 @@
       rawText.split(/\r?\n/).forEach(l => { buf = buf ? buf + ' ' + l : l; if ((buf.match(/"/g) || []).length % 2 === 0) { if (buf.trim()) lines.push(buf.trim()); buf = ''; } });
       if (buf.trim()) lines.push(buf.trim());
       let headerIdx = -1, sep = ';', tr = false;
-      const colMap = { date: -1, desc: -1, partner: -1, amount: -1, iban: -1, type: -1, fee: -1, tax: -1 };
+      const colMap = { date: -1, desc: -1, partner: -1, amount: -1, iban: -1, type: -1, fee: -1, tax: -1, soll: -1, haben: -1 };
       for (let i = 0; i < Math.min(lines.length, 25); i++) {
         const best = [';', ',', '\t'].map(x => [x, splitCsvLine(lines[i], x)]).sort((a, b) => b[1].length - a[1].length)[0];
         const cols = best[1].map(c => c.toLowerCase());
         let hasDate = cols.findIndex(c => /^(buchungstag|buchungsdatum|buchung|datum|date|booking date)$/.test(c));
         if (hasDate === -1) hasDate = cols.findIndex(c => /buchung|datum|date|valuta/.test(c));
-        const hasAmount = cols.findIndex(c => /betrag|umsatz|amount/.test(c));
+        const soll = cols.findIndex(c => /^soll/.test(c)), haben = cols.findIndex(c => /^haben/.test(c));
+        const hasAmount = (soll !== -1 && haben !== -1) ? haben : cols.findIndex(c => /betrag|amount/.test(c));
         if (hasDate !== -1 && hasAmount !== -1 && cols.length >= 3) {
           headerIdx = i; sep = best[0]; colMap.date = hasDate; colMap.amount = hasAmount;
+          colMap.soll = (soll !== -1 && haben !== -1) ? soll : -1; colMap.haben = colMap.soll !== -1 ? haben : -1;
           tr = cols.includes('transaction_id');
           if (tr) {
             colMap.type = cols.indexOf('type'); colMap.fee = cols.indexOf('fee'); colMap.tax = cols.indexOf('tax');
@@ -1627,7 +1647,8 @@
             colMap.partner = cols.indexOf('counterparty_name') !== -1 ? cols.indexOf('counterparty_name') : cols.indexOf('name');
           } else {
             colMap.partner = cols.findIndex(c => /auftraggeber|empf[äa]nger|beguenstigter|zahlungspflichtiger|payee|counterparty|partner name|name/.test(c) && !/iban|bic/.test(c));
-            colMap.desc = cols.findIndex(c => /verwendungszweck|buchungstext|beschreibung|reference|purpose/.test(c));
+            colMap.desc = cols.findIndex(c => /verwendungszweck|umsatzinformation|buchungstext|beschreibung|reference|purpose/.test(c));
+            colMap.type = cols.findIndex(c => /^umsatzart$/.test(c));
             colMap.iban = cols.findIndex(c => /iban|kontonummer|account number/.test(c));
           }
           break;
@@ -1637,20 +1658,61 @@
       for (let i = (headerIdx !== -1 ? headerIdx + 1 : 0); i < lines.length; i++) {
         const parts = splitCsvLine(lines[i], sep);
         if (parts.length < 3) continue;
-        let amount = parseGermanAmount(colMap.amount !== -1 ? parts[colMap.amount] : parts[2]);
+        if (colMap.soll !== -1 && !parts[colMap.soll] && !parts[colMap.haben]) continue;
+        let amount = colMap.soll !== -1 ? (parseGermanAmount(parts[colMap.haben]) || 0) - (parseGermanAmount(parts[colMap.soll]) || 0) : parseGermanAmount(colMap.amount !== -1 ? parts[colMap.amount] : parts[2]);
         if (isNaN(amount)) continue;
         const get = k => (colMap[k] !== -1 && parts[colMap[k]]) || '';
         const type = get('type');
         if (tr) amount += (parseGermanAmount(get('fee')) || 0) + (parseGermanAmount(get('tax')) || 0);
-        const desc = (tr ? [type, get('partner'), get('desc')] : [get('partner'), colMap.desc !== -1 ? get('desc') : (parts[1] || '')]).filter(Boolean).join(' – ').slice(0, 120) || 'CSV-Buchung';
+        const desc = (tr ? [type, get('partner'), get('desc')] : [get('type'), get('partner'), colMap.desc !== -1 ? get('desc') : (parts[1] || '')]).filter(Boolean).join(' – ').slice(0, 120) || 'CSV-Buchung';
         const iban = get('iban');
         let category = null, isTransfer = isOwnTransfer(desc, iban);
+        if (colMap.soll !== -1 && !isTransfer && /^(gutschrift|überweisung|ueberweisung|rücklastschrift|dauerauftrag)/i.test(type)) isTransfer = true;
         if (tr && !isTransfer) {
           if (/sell|inbound|outbound|deposit|withdraw|transfer/i.test(type)) isTransfer = true;
           else if (/buy|savings?_?plan|sparplan/i.test(type) && state.categories.includes('Sparen')) category = 'Sparen';
         }
-        txs.push({ date: normalizeDate(get('date') || parts[0]), category: isTransfer ? 'Umbuchung' : (category || autoDetectCategory(desc)), desc, iban, amount, isTransfer });
+        txs.push({ date: normalizeDate(get('date') || parts[0]), category: isTransfer ? 'Umbuchung' : (category || autoDetectCategory(desc, amount)), desc, iban, amount, isTransfer });
       }
+      return txs;
+    }
+    function parseStatementLines(lines) {
+      const yearM = lines.join(' ').match(/\b(20\d{2})\b/), defYear = yearM ? yearM[1] : String(nowDate.getFullYear());
+      const AMT = /([-+])?\s?(\d{1,3}(?:\.\d{3})*,\d{2})\s?([-+]|S|H)?$/;
+      const SKIP = /saldo|kontostand|summe|übertrag|uebertrag|seite \d|rechnungsabschluss|zinssatz/i;
+      const txs = []; let cur = null;
+      const flush = () => {
+        if (cur && cur.amount !== undefined) {
+          const desc = cur.parts.join(' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'PDF-Buchung';
+          const im = desc.match(/[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}/), iban = im ? im[0].replace(/\s+/g, '') : '';
+          const isTransfer = isOwnTransfer(desc, iban);
+          txs.push({ date: cur.date, category: isTransfer ? 'Umbuchung' : autoDetectCategory(desc, cur.amount), desc, iban, amount: cur.amount, isTransfer });
+        }
+        cur = null;
+      };
+      const takeAmount = (text) => {
+        const m = text.match(AMT); if (!m) return null;
+        const v = parseGermanAmount(m[2]); if (isNaN(v)) return null;
+        const mark = m[1] || m[3] || '';
+        let amount = /[-S]/.test(mark) ? -v : (/[+H]/.test(mark) ? v : null);
+        if (amount === null) amount = /lastschrift|belastung|kartenzahlung|zahlung|abbuchung|gebühr|gebuehr|entgelt|dauerauftrag/i.test(text) ? -v : v;
+        return { amount, rest: text.slice(0, m.index).trim() };
+      };
+      lines.forEach(line => {
+        const d = line.match(/^(\d{2})\.(\d{2})\.(\d{2,4})?\s+(.*)$/);
+        if (d) {
+          const a = takeAmount(d[4]);
+          if (cur && cur.amount !== undefined && !a) { cur.parts.push(d[4]); return; }
+          flush();
+          const y = d[3] ? (d[3].length === 2 ? '20' + d[3] : d[3]) : defYear;
+          cur = { date: `${y}-${d[2]}-${d[1]}`, parts: [a ? a.rest : d[4]], amount: a ? a.amount : undefined, n: 0 };
+          return;
+        }
+        if (!cur || SKIP.test(line)) return;
+        if (cur.amount === undefined) { const a = takeAmount(line); if (a) { cur.amount = a.amount; if (a.rest) cur.parts.push(a.rest); return; } }
+        if (cur.parts.length < 5) cur.parts.push(line);
+      });
+      flush();
       return txs;
     }
     async function parsePdfToTxs(file) {
@@ -1659,17 +1721,19 @@
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       }
       const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-      let fullText = '';
-      for (let p = 1; p <= pdf.numPages; p++) { const content = await (await pdf.getPage(p)).getTextContent(); fullText += content.items.map(it => it.str).join(' ') + '\n'; }
-      const txs = [], regex = /(\d{2}\.\d{2}\.\d{2,4})\s+(.{4,100}?)\s+([+-]?\d{1,3}(?:[.,]\d{3})*[.,]\d{2})/g;
-      let m;
-      while ((m = regex.exec(fullText)) !== null) {
-        const desc = m[2].replace(/\s+/g, ' ').trim(), amount = parseGermanAmount(m[3]);
-        if (isNaN(amount)) continue;
-        const ibanMatch = desc.match(/[A-Z]{2}\d{2}(?:\s?\d{4}){4,5}/), iban = ibanMatch ? ibanMatch[0].replace(/\s+/g, '') : '';
-        const isTransfer = isOwnTransfer(desc, iban);
-        txs.push({ date: normalizeDate(m[1]), category: isTransfer ? 'Umbuchung' : autoDetectCategory(desc), desc, iban, amount, isTransfer });
+      const lines = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const content = await (await pdf.getPage(p)).getTextContent(), rows = [];
+        content.items.forEach(it => {
+          if (!it.str || !it.str.trim()) return;
+          const y = Math.round(it.transform[5]); let r = rows.find(q => Math.abs(q.y - y) <= 2);
+          if (!r) { r = { y, items: [] }; rows.push(r); }
+          r.items.push({ x: it.transform[4], s: it.str });
+        });
+        rows.sort((a, b) => b.y - a.y).forEach(r => lines.push(r.items.sort((a, b) => a.x - b.x).map(i => i.s).join(' ').replace(/\s+/g, ' ').trim()));
       }
+      const txs = parseStatementLines(lines);
+      if (!txs.length) throw new Error('Keine Buchungen im PDF erkannt (eingescannte PDFs ohne Text gehen nicht).');
       return txs;
     }
 
@@ -1703,17 +1767,56 @@
         if (msg) msg.textContent = 'Firebase bereit.';
       } catch (e) { setStatus(false, 'Offline'); if (msg) msg.textContent = 'Fehler: ' + e.message; }
     }
+    let fbSchema2 = false, fbTxSnap = null, lastMonths = {}, lastMeta = '', syncChain = Promise.resolve();
+    const clean = v => JSON.parse(JSON.stringify(v));
+    const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)) ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
+    function monthOf(t) { return /^\d{4}-\d{2}/.test(t.date || '') ? t.date.slice(0, 7) : 'misc'; }
+    function metaOf() { const m = Object.assign({}, state); delete m.transactions; m.schema = 2; return clean(m); }
+    function applyMeta(data) {
+      const rest = Object.assign({}, data); delete rest.transactions; delete rest.schema;
+      const keep = state.transactions;
+      state = Object.assign(cloneDefault(), rest, { ownIbans: Array.isArray(rest.ownIbans) ? rest.ownIbans : [], categoryColors: Object.assign({}, DEFAULT_COLORS, rest.categoryColors || {}), transactions: keep });
+    }
+    function saveAll() { saveLocal(); queueCloudSync(); }
+    function queueCloudSync() {
+      if (!(fbDb && fbFsMod && fbAuth && fbAuth.currentUser && fbSchema2)) return;
+      syncChain = syncChain.then(syncToCloud).then(() => setStatus(true, 'Firebase sync')).catch(e => { console.error(e); setStatus(false, 'Sync-Fehler'); });
+    }
+    async function syncToCloud() {
+      const f = fbFsMod, g = {}, ops = [];
+      state.transactions.forEach(t => { const m = monthOf(t); (g[m] = g[m] || []).push(t); });
+      Object.keys(g).forEach(m => { const items = clean(g[m]), j = canon(items); if (lastMonths[m] !== j) ops.push({ m, items, j }); });
+      Object.keys(lastMonths).forEach(m => { if (!g[m]) ops.push({ m, del: true }); });
+      for (let i = 0; i < ops.length; i += 400) {
+        const batch = f.writeBatch(fbDb), part = ops.slice(i, i + 400);
+        part.forEach(o => { const ref = f.doc(fbDb, 'finanzcockpit', 'main', 'tx', o.m); if (o.del) batch.delete(ref); else batch.set(ref, { items: o.items }); });
+        await batch.commit();
+        part.forEach(o => { if (o.del) delete lastMonths[o.m]; else lastMonths[o.m] = o.j; });
+      }
+      const meta = metaOf(), mj = canon(meta);
+      if (mj !== lastMeta) { await f.setDoc(fbDocRef, meta); lastMeta = mj; }
+    }
+    function applyTxSnap(snap) {
+      if (!snap || snap.metadata.hasPendingWrites) return;
+      const all = [], months = {};
+      snap.docs.forEach(d => { const items = d.data().items || []; months[d.id] = canon(items); all.push(...items); });
+      all.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      lastMonths = months; state.transactions = all; saveLocal(); renderAll(); setStatus(true, 'Firebase verbunden');
+    }
     function startFirestoreSync() {
       if (!fbDb || !fbDocRef || !fbFsMod) return;
       if (fbUnsub) fbUnsub();
-      fbUnsub = fbFsMod.onSnapshot(fbDocRef, snap => {
-        if (snap.exists()) {
-          const data = snap.data();
-          state = Object.assign(cloneDefault(), data, { ownIbans: Array.isArray(data.ownIbans) ? data.ownIbans : [], categoryColors: Object.assign({}, DEFAULT_COLORS, (data.categoryColors || {})) });
-          saveLocal(); renderAll();
-        } else { fbFsMod.setDoc(fbDocRef, state); }
+      const f = fbFsMod; fbSchema2 = false; fbTxSnap = null; lastMonths = {}; lastMeta = '';
+      const u1 = f.onSnapshot(fbDocRef, snap => {
+        if (snap.metadata.hasPendingWrites) return;
+        if (!snap.exists()) { fbSchema2 = true; queueCloudSync(); return; }
+        const data = snap.data();
+        if (data.schema === 2) { applyMeta(data); lastMeta = canon(metaOf()); fbSchema2 = true; applyTxSnap(fbTxSnap); renderAll(); }
+        else { if (Array.isArray(data.transactions) && data.transactions.length) state.transactions = data.transactions; applyMeta(data); fbSchema2 = true; saveLocal(); queueCloudSync(); }
         setStatus(true, 'Firebase verbunden');
       }, () => setStatus(false, 'Zugriff verweigert'));
+      const u2 = f.onSnapshot(f.collection(fbDb, 'finanzcockpit', 'main', 'tx'), snap => { fbTxSnap = snap; if (fbSchema2) applyTxSnap(snap); }, () => setStatus(false, 'Zugriff verweigert'));
+      fbUnsub = () => { u1(); u2(); };
     }
     function disconnectFirebase() { if (fbUnsub) fbUnsub(); fbDb = null; fbDocRef = null; localStorage.removeItem(FB_CONFIG_KEY); setStatus(false, 'Lokal'); document.getElementById('fbMsg').textContent = 'Verbindung getrennt.'; }
 
@@ -1735,6 +1838,93 @@
       };
       r.readAsText(file, 'utf-8');
     }
+
+    /* === KATEGORIE-REGELN === */
+    function ruleCategory(desc) { const d = String(desc || '').toLowerCase(); const r = (state.rules || []).find(x => x.text && d.includes(x.text)); return r ? r.cat : null; }
+    function addRule() {
+      const text = document.getElementById('ruleText').value.trim().toLowerCase(), cat = document.getElementById('ruleCat').value;
+      if (!text || !cat) return;
+      state.rules = (state.rules || []).filter(r => r.text !== text); state.rules.push({ text, cat });
+      document.getElementById('ruleText').value = '';
+      applyRules();
+    }
+    function deleteRule(i) { state.rules.splice(i, 1); saveAll(); renderAll(); }
+    function applyRules() {
+      let n = 0;
+      state.transactions.forEach(t => { if (t.isTransfer) return; const c = ruleCategory(t.desc); if (c && c !== t.category) { t.category = c; n++; } });
+      saveAll(); renderAll();
+      document.getElementById('ruleMsg').textContent = n + ' Buchungen neu zugeordnet.';
+    }
+    function useRuleText(k) { const el = document.getElementById('ruleText'); el.value = k; el.focus(); }
+    function renderRules() {
+      const sel = document.getElementById('ruleCat'); if (!sel) return;
+      const cur = sel.value; sel.innerHTML = state.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(''); if (cur) sel.value = cur;
+      const g = {};
+      state.transactions.forEach(t => {
+        if (t.isTransfer || t.category !== 'Sonstiges') return;
+        const k = String(t.desc || '').toLowerCase().replace(/[^a-zäöüß ]+/g, ' ').trim().split(/\s+/).slice(0, 2).join(' ');
+        if (k.length >= 3) g[k] = (g[k] || 0) + 1;
+      });
+      const top = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 12);
+      document.getElementById('ruleSuggest').innerHTML = top.length ? top.map(([k, n]) => `<button class="toggle-pill" type="button" style="margin:0 6px 6px 0;" onclick="useRuleText('${jsq(k)}')">${esc(k)} · ${n}×</button>`).join('') : '<div class="empty" style="padding:8px;">Nichts Offenes in „Sonstiges“.</div>';
+      document.getElementById('ruleList').innerHTML = (state.rules || []).length ? state.rules.map((r, i) => `<div class="cat-color-row"><span style="font-size:0.88rem;">„${esc(r.text)}“ → <strong>${esc(r.cat)}</strong></span><button class="btn-del" type="button" onclick="deleteRule(${i})">×</button></div>`).join('') : '<div class="empty" style="padding:8px;">Noch keine Regeln.</div>';
+    }
+    function importSummaryHtml(list) {
+      const inc = list.filter(t => t.amount > 0).reduce((s, t) => s + t.amount, 0), out = list.filter(t => t.amount < 0).reduce((s, t) => s + t.amount, 0);
+      return `<br>Summe Eingänge ${fmt(inc)} · Ausgänge ${fmt(out)}<div style="margin-top:8px;">` + list.slice(0, 3).map(t => `<div style="padding:4px 0;border-top:1px solid var(--border);">${esc(t.date)} · ${esc(String(t.desc).slice(0, 60))} · <strong>${fmt(t.amount)}</strong></div>`).join('') + '</div>';
+    }
+    const _renderAllBase = renderAll; renderAll = function () { _renderAllBase(); renderRules(); };
+
+    /* === KONTEN PER LANGEM DRÜCKEN SORTIEREN === */
+    (function initAccountSort() {
+      const grid = document.getElementById('accountsGrid');
+      let timer = null, card = null, drag = false, sx = 0, sy = 0, offX = 0, offY = 0, suppress = false, pid = null;
+      const cancel = () => { clearTimeout(timer); timer = null; };
+      const place = (x, y) => {
+        card.style.transform = 'none';
+        const r = card.getBoundingClientRect();
+        card.style.transform = `translate(${x - offX - r.left}px, ${y - offY - r.top}px) scale(1.04)`;
+      };
+      grid.addEventListener('pointerdown', e => {
+        const c = e.target.closest('.acc-card');
+        if (!c || e.target.closest('.icon-btn') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        card = c; sx = e.clientX; sy = e.clientY; pid = e.pointerId;
+        timer = setTimeout(() => {
+          drag = true; const r = card.getBoundingClientRect(); offX = sx - r.left; offY = sy - r.top;
+          card.classList.add('dragging'); grid.classList.add('sorting');
+          try { grid.setPointerCapture(pid); } catch (x) {}
+          if (navigator.vibrate) navigator.vibrate(15);
+          place(sx, sy);
+        }, 400);
+      });
+      grid.addEventListener('pointermove', e => {
+        if (!card) return;
+        if (!drag) { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) { cancel(); card = null; } return; }
+        place(e.clientX, e.clientY);
+        const el = document.elementFromPoint(e.clientX, e.clientY), over = el && el.closest('.acc-card');
+        if (over && over !== card && over.parentNode === grid) {
+          const cards = [...grid.children];
+          grid.insertBefore(card, cards.indexOf(card) < cards.indexOf(over) ? over.nextSibling : over);
+          place(e.clientX, e.clientY);
+        }
+      });
+      const end = () => {
+        cancel();
+        if (drag && card) {
+          const ids = [...grid.querySelectorAll('.acc-card')].map(c => c.dataset.id);
+          card.classList.remove('dragging'); card.style.transform = ''; grid.classList.remove('sorting');
+          const act = ids.map(id => state.accounts.find(a => a.id === id)).filter(Boolean); let k = 0;
+          state.accounts = state.accounts.map(a => a.archived ? a : (act[k++] || a));
+          suppress = true; setTimeout(() => { suppress = false; }, 80);
+          saveAll(); renderAll();
+        }
+        drag = false; card = null;
+      };
+      grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end);
+      grid.addEventListener('click', e => { if (suppress) { e.stopPropagation(); e.preventDefault(); } }, true);
+      grid.addEventListener('contextmenu', e => e.preventDefault());
+      document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+    })();
 
     /* === INIT === */
     document.getElementById('txDate').value = today;
