@@ -103,10 +103,10 @@
     .fab-main.open { transform: rotate(90deg); background: var(--surface-elevated); }
     .fab-actions {
       position: absolute; top: 50px; right: 0; display: flex; flex-direction: column; gap: 10px;
-      opacity: 0; pointer-events: none; transform: translateY(-8px) scale(0.95);
+      opacity: 0; pointer-events: none; transform: translateX(10px) scale(0.95);
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
-    .fab-actions.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+    .fab-actions.open { opacity: 1; pointer-events: auto; transform: translateX(0) scale(1); }
     .fab-item { display: flex; align-items: center; justify-content: flex-end; gap: 8px; background: none; border: none; cursor: pointer; color: var(--text); }
     .fab-label { background: var(--surface); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; box-shadow: var(--shadow); white-space: nowrap; }
     .fab-circle { width: 42px; height: 42px; border-radius: 50%; background: var(--teal); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; box-shadow: 0 6px 16px rgba(54, 161, 139, 0.35); }
@@ -653,6 +653,7 @@
       const clean = String(value || '').trim();
       if (field === 'name' && clean) acc.name = clean;
       if (field === 'role') acc.role = clean || 'Konto';
+      if (field === 'iconBg' && clean) acc.iconBg = clean;
       saveAll(); renderAll();
     }
     function openAccountTransactions(id) {
@@ -714,7 +715,7 @@
         : '<div class="empty">Keine Ausgaben in diesem Monat.</div>';
       const accMap = {}; state.accounts.forEach(a => accMap[a.id] = a.name);
       document.getElementById('mdTxList').innerHTML = txs.length
-        ? txs.slice().reverse().map(t => `<div class="list-row">${bankIconHtml(t.accountId, true)}<div class="row-main"><div class="row-title"><span class="cat-dot" style="background:${getCatColor(t.category)};"></span><span>${t.desc}</span></div><div class="row-sub">${t.date} · ${accMap[t.accountId] || t.accountId} · ${t.category}${t.iban ? ' · ' + t.iban : ''}</div></div><div class="row-right"><strong class="${t.amount >= 0 ? 'teal' : ''}">${fmt(t.amount)}</strong></div></div>`).join('')
+        ? txs.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(t => `<div class="list-row">${bankIconHtml(t.accountId, true)}<div class="row-main"><div class="row-title"><span class="cat-dot" style="background:${getCatColor(t.category)};"></span><span>${t.desc}</span></div><div class="row-sub">${t.date} · ${accMap[t.accountId] || t.accountId} · ${t.category}${t.iban ? ' · ' + t.iban : ''}</div></div><div class="row-right"><strong class="${t.amount >= 0 ? 'teal' : ''}">${fmt(t.amount)}</strong></div></div>`).join('')
         : '<div class="empty">Keine Buchungen in diesem Monat.</div>';
       openSheet('sheetMonthDetail');
     }
@@ -882,16 +883,19 @@
       if (settingsAccEl) {
         settingsAccEl.innerHTML = activeAccounts.length
           ? activeAccounts.map(a => `
-            <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
-              <div style="display:flex;align-items:center;gap:10px;">
-                ${bankIconHtml(a.id, true)}
-                <input type="text" value="${(a.name || '').replace(/"/g, '&quot;')}" placeholder="Kontoname"
-                  onchange="updateAccountMeta('${a.id}', 'name', this.value)"
-                  style="padding:8px 10px;font-size:0.88rem;font-weight:600;" />
-              </div>
-              <input type="text" value="${(a.role || '').replace(/"/g, '&quot;')}" placeholder="Nutzung (z. B. Hauptkonto, Tagesgeld, Rücklagen)"
-                onchange="updateAccountMeta('${a.id}', 'role', this.value)"
-                style="padding:8px 10px;font-size:0.84rem;" />
+             <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+               <div style="display:flex;align-items:center;gap:10px;">
+                 ${bankIconHtml(a.id, true)}
+                 <input type="text" value="${(a.name || '').replace(/"/g, '&quot;')}" placeholder="Kontoname"
+                   onchange="updateAccountMeta('${a.id}', 'name', this.value)"
+                   style="padding:8px 10px;font-size:0.88rem;font-weight:600;flex:1;" />
+                 <input type="color" class="color-picker" value="${a.iconBg || '#36A18B'}"
+                   title="Bank-Farbe ändern"
+                   onchange="updateAccountMeta('${a.id}', 'iconBg', this.value)" />
+               </div>
+               <input type="text" value="${(a.role || '').replace(/"/g, '&quot;')}" placeholder="Nutzung (z. B. Hauptkonto, Tagesgeld, Rücklagen)"
+                 onchange="updateAccountMeta('${a.id}', 'role', this.value)"
+                 style="padding:8px 10px;font-size:0.84rem;" />
             </div>
           `).join('')
           : '<div class="empty" style="padding:10px;">Noch keine Konten angelegt.</div>';
@@ -951,7 +955,7 @@
           if (txCatF && t.category !== txCatF) return false;
           if (!txQ) return true;
           return [t.desc, t.iban, t.category, accMap[t.accountId], t.date].filter(Boolean).join(' ').toLowerCase().includes(txQ);
-        }).reverse();
+        }).sort((a, b) => (b.t.date || '').localeCompare(a.t.date || '') || b.idx - a.idx);
 
       document.getElementById('txListLabel').textContent = txAccountFilter
         ? `Buchungen ${accMap[txAccountFilter] || txAccountFilter} (${txFiltered.length})`
