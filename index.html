@@ -7,92 +7,92 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FinanzCockpit" />
-  <meta name="theme-color" content="#DCE3EF" id="metaThemeColor" />
+  <meta name="theme-color" content="#CFD9EA" id="metaThemeColor" />
   <style>
     /* === FARBSCHEMATA & iOS-26 FIELD-GLASS DESIGN SYSTEM === */
     :root {
-      --bg: #DCE3EF;
+      --bg: #CFD9EA;
       --surface: #FFFFFF;
       --surface-solid: #FFFFFF;
-      --surface-elevated: #F3F6FB;
-      --surface-subtle: #E9EFF8;
-      --glass-field: rgba(255, 255, 255, 0.62);
-      --nav-bg: rgba(255, 255, 255, 0.86);
-      --border: rgba(30, 38, 59, 0.14);
-      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.72);
-      --text: #111522;
-      --text-secondary: rgba(48, 61, 89, 0.72);
-      --teal: #303D59;
-      --teal-soft: rgba(83, 102, 132, 0.18);
-      --accent-text: #DCE3EF;
-      --red: #C94A5A;
-      --amber: #8A6D3B;
-      --green-up: #2E9B71;
-      --shadow: 0 8px 28px rgba(17, 21, 34, 0.08);
+      --surface-elevated: #EEF2F9;
+      --surface-subtle: #E1E8F4;
+      --glass-field: rgba(255, 255, 255, 0.68);
+      --nav-bg: rgba(255, 255, 255, 0.9);
+      --border: rgba(17, 26, 48, 0.22);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      --text: #0A1020;
+      --text-secondary: rgba(26, 40, 68, 0.82);
+      --teal: #1B315A;
+      --teal-soft: rgba(27, 49, 90, 0.22);
+      --accent-text: #FFFFFF;
+      --red: #C2183B;
+      --amber: #A35D00;
+      --green-up: #0B8259;
+      --shadow: 0 10px 30px rgba(10, 18, 38, 0.15);
       --radius-lg: 22px;
       --radius-md: 16px;
       --radius-sm: 12px;
     }
 
     html.dark {
-      --bg: #111522;
-      --surface: #1E263B;
-      --surface-solid: #1E263B;
-      --surface-elevated: #2A3550;
-      --surface-subtle: #161C2C;
-      --glass-field: rgba(17, 21, 34, 0.58);
-      --nav-bg: rgba(30, 38, 59, 0.86);
-      --border: rgba(220, 227, 239, 0.16);
-      --glass-highlight: inset 0 1px 0 rgba(220, 227, 239, 0.18);
-      --text: #DCE3EF;
-      --text-secondary: #98A9C4;
-      --teal: #98A9C4;
-      --teal-soft: rgba(152, 169, 196, 0.22);
-      --accent-text: #111522;
-      --red: #E07A88;
-      --amber: #C6A972;
-      --green-up: #4FD1A5;
-      --shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+      --bg: #080D19;
+      --surface: #141E33;
+      --surface-solid: #141E33;
+      --surface-elevated: #202E4B;
+      --surface-subtle: #0E1627;
+      --glass-field: rgba(8, 13, 25, 0.66);
+      --nav-bg: rgba(20, 30, 51, 0.92);
+      --border: rgba(196, 214, 245, 0.22);
+      --glass-highlight: inset 0 1px 0 rgba(196, 214, 245, 0.2);
+      --text: #F0F4FC;
+      --text-secondary: #A5B8D9;
+      --teal: #6FA0FF;
+      --teal-soft: rgba(111, 160, 255, 0.28);
+      --accent-text: #071226;
+      --red: #FF4D6A;
+      --amber: #F5B342;
+      --green-up: #22D39A;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
     }
 
     /* Palette: Ocean Teal (N26-Stil) */
     html[data-palette="ocean"] {
-      --bg: #EEF3F4;
-      --teal: #2A8C78;
-      --teal-soft: rgba(54, 161, 139, 0.18);
+      --bg: #D6ECEC;
+      --teal: #006D66;
+      --teal-soft: rgba(0, 109, 102, 0.22);
       --accent-text: #FFFFFF;
     }
     html[data-palette="ocean"].dark {
-      --bg: #0D1416;
-      --surface: #162226;
-      --surface-solid: #162226;
-      --surface-elevated: #1E2F34;
-      --surface-subtle: #111A1D;
-      --glass-field: rgba(13, 20, 22, 0.62);
-      --nav-bg: rgba(22, 34, 38, 0.86);
-      --teal: #42BDA4;
-      --teal-soft: rgba(66, 189, 164, 0.22);
-      --accent-text: #0D1416;
+      --bg: #051214;
+      --surface: #0C2225;
+      --surface-solid: #0C2225;
+      --surface-elevated: #143338;
+      --surface-subtle: #081A1D;
+      --glass-field: rgba(5, 18, 20, 0.68);
+      --nav-bg: rgba(12, 34, 37, 0.92);
+      --teal: #12CDB3;
+      --teal-soft: rgba(18, 205, 179, 0.28);
+      --accent-text: #031B1A;
     }
 
     /* Palette: Classic Apple */
     html[data-palette="classic"] {
-      --bg: #F2F2F7;
-      --teal: #007AFF;
-      --teal-soft: rgba(0, 122, 255, 0.14);
+      --bg: #E4EBF5;
+      --teal: #0062E0;
+      --teal-soft: rgba(0, 98, 224, 0.2);
       --accent-text: #FFFFFF;
     }
     html[data-palette="classic"].dark {
       --bg: #000000;
-      --surface: #1C1C1E;
-      --surface-solid: #1C1C1E;
-      --surface-elevated: #2C2C2E;
-      --surface-subtle: #121214;
-      --glass-field: rgba(28, 28, 30, 0.64);
-      --nav-bg: rgba(28, 28, 30, 0.86);
-      --teal: #0A84FF;
-      --teal-soft: rgba(10, 132, 255, 0.22);
-      --accent-text: #FFFFFF;
+      --surface: #141519;
+      --surface-solid: #141519;
+      --surface-elevated: #24262C;
+      --surface-subtle: #0C0D10;
+      --glass-field: rgba(20, 21, 25, 0.7);
+      --nav-bg: rgba(20, 21, 25, 0.92);
+      --teal: #2E92FF;
+      --teal-soft: rgba(46, 146, 255, 0.28);
+      --accent-text: #001024;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -115,7 +115,7 @@
       position: fixed; inset: 0; background: var(--bg); z-index: 300;
       display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
     }
-    .auth-screen.hidden { display: none; }
+    .auth-screen.hidden, .app-shell.hidden { display: none; }
     .auth-card {
       width: 100%; max-width: 390px; background: var(--surface-solid); border: 1px solid var(--border);
       border-radius: 28px; padding: 32px 24px; box-shadow: var(--shadow); text-align: center;
@@ -392,6 +392,15 @@
       content: ""; position: absolute; top: -6px; left: 50%; width: 32px; height: 3px;
       margin-left: -16px; border-radius: 0 0 3px 3px; background: var(--teal);
     }
+    .home-add-btn {
+      position: fixed; right: 18px; bottom: calc(76px + env(safe-area-inset-bottom));
+      width: 56px; height: 56px; border-radius: 50%; border: none;
+      background: var(--teal); color: var(--accent-text);
+      font-size: 2rem; font-weight: 300; line-height: 1; display: none;
+      align-items: center; justify-content: center; cursor: pointer; z-index: 79;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+    }
+    #view-home.active .home-add-btn { display: flex; }
 
     /* Bottom Sheet */
     .sheet-backdrop { position: fixed; inset: 0; background: rgba(17, 21, 34, 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 120; }
@@ -420,14 +429,35 @@
     .accounts-grid.sorting .acc-card:not(.dragging) { animation: wiggle 0.5s ease-in-out infinite alternate; }
     @keyframes wiggle { from { transform: rotate(-0.7deg); } to { transform: rotate(0.7deg); } }
       .fab-item { width: auto; }
-    :root { --green: #1FA64A; }
-    html.dark { --green: #30D158; }
+    :root { --green: #0B8259; }
+    html.dark { --green: #22D39A; }
     .amt-in { color: var(--green); }
     .amt-out { color: var(--red); }
     .amt-neutral { color: var(--text); }
   </style>
 </head>
 <body>
+
+  <!-- === TRESOR-SPERRE (lokale Verschlüsselung) === -->
+  <div class="auth-screen" id="vaultScreen" style="z-index:400">
+    <div class="auth-card">
+      <div class="auth-logo">FC</div>
+      <div class="auth-title" id="vaultTitle">FinanzCockpit</div>
+      <div class="auth-sub" id="vaultSub">Tresor-Passwort eingeben, um deine Daten zu entsperren.</div>
+      <form class="auth-form" onsubmit="event.preventDefault(); unlockVault();">
+        <div>
+          <label class="field-label" for="vaultPass">Tresor-Passwort</label>
+          <input type="password" id="vaultPass" autocomplete="current-password" required />
+        </div>
+        <div id="vaultConfirmWrap" style="display:none;">
+          <label class="field-label" for="vaultConfirm">Passwort wiederholen</label>
+          <input type="password" id="vaultConfirm" autocomplete="new-password" />
+        </div>
+        <div class="auth-error" id="vaultError"></div>
+        <button class="btn" type="submit" id="vaultBtn">Entsperren</button>
+      </form>
+    </div>
+  </div>
 
   <!-- === LOGIN-BILDSCHIRM === -->
   <div class="auth-screen" id="authScreen">
@@ -461,7 +491,7 @@
   <div class="fab-backdrop" id="fabBackdrop" onclick="closeFab()"></div>
 
   <!-- === HAUPT-APP === -->
-  <div class="app-shell">
+  <div class="app-shell hidden" id="appShell">
     <header class="topbar">
       <div>
         <div class="page-title" id="pageTitle">Home</div>
@@ -471,10 +501,10 @@
       <div class="fab-menu">
         <button class="fab-main" id="fabMain" type="button" onclick="toggleFab()" aria-label="Menü">⋯</button>
         <div class="fab-actions" id="fabActions">
-          <button class="fab-item" type="button" aria-label="CSV / PDF Import" title="CSV / PDF Import" onclick="openSheet('sheetImport')">
+          <button class="fab-item" type="button" aria-label="CSV / PDF Import" title="CSV / PDF Import" onclick="openSheet(\'sheetImport\')">
             <span class="fab-circle">↑</span>
           </button>
-          <button class="fab-item" type="button" aria-label="Einstellungen" title="Einstellungen" onclick="openSheet('sheetSettings')">
+          <button class="fab-item" type="button" aria-label="Einstellungen" title="Einstellungen" onclick="openSheet(\'sheetSettings\')">
             <span class="fab-circle dark-btn">⚙</span>
           </button>
         </div>
@@ -491,6 +521,7 @@
 
       <div class="section-label">Konten &amp; Spaces (tippen: Buchungen · lange drücken: verschieben)</div>
       <div class="accounts-grid" id="accountsGrid"></div>
+      <button class="home-add-btn" type="button" aria-label="Bankkonto hinzufügen" title="Bankkonto hinzufügen" onclick="openSheet('sheetAccounts')">+</button>
     </section>
 
     <!-- INSIGHTS VIEW -->
@@ -609,6 +640,30 @@
 
   <div class="sheet-backdrop" id="sheetBackdrop" onclick="closeAllSheets()"></div>
 
+  <!-- SHEET: EINZELNE BUCHUNG BEARBEITEN -->
+  <div class="sheet" id="sheetTx">
+    <div class="sheet-handle-area" data-sheet="sheetTx"><div class="sheet-handle"></div></div>
+    <div class="sheet-title"><span>Buchung bearbeiten</span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
+    <input type="hidden" id="txEditIdx" value="-1" />
+    <div class="card" style="padding:12px 14px;margin-bottom:14px;">
+      <div class="row-title" id="txEditDesc" style="margin-bottom:6px;"></div>
+      <div class="row-sub" id="txEditMeta"></div>
+      <div style="margin-top:8px;font-size:1.25rem;font-weight:700;" id="txEditAmount"></div>
+    </div>
+    <label class="field-label" for="txEditCat">Kategorie</label>
+    <select id="txEditCat" onchange="if(this.value==='Umbuchung') document.getElementById('txEditNeutral').checked=true;" style="margin-bottom:14px;"></select>
+    <label style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:0.92rem;cursor:pointer;margin-bottom:6px;">
+      <input type="checkbox" id="txEditNeutral" style="width:20px;height:20px;accent-color:var(--teal);" /> Gewinnneutral (Umbuchung)
+    </label>
+    <div style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:16px;">
+      Gewinnneutral zählt nicht in Einnahmen, Ausgaben oder Budget – ideal für Umbuchungen zwischen eigenen Konten und Spaces.
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" type="button" style="flex:1;" onclick="saveTxEdit()">Speichern</button>
+      <button class="btn btn-danger" type="button" onclick="deleteTxFromSheet()">Löschen</button>
+    </div>
+  </div>
+
   <!-- SHEET: KATEGORIE-DRILLDOWN (AKTIEN-CHART) -->
   <div class="sheet" id="sheetCategoryDetail">
     <div class="sheet-handle-area" data-sheet="sheetCategoryDetail"><div class="sheet-handle"></div></div>
@@ -683,11 +738,11 @@
     <div class="sheet-handle-area" data-sheet="sheetImport"><div class="sheet-handle"></div></div>
     <div class="sheet-title"><span>CSV / PDF Import</span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
     <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:14px;">
-      1. Zielkonto wählen · 2. Datei auswählen · 3. Auf <strong>Fertig &amp; importieren</strong> klicken.
+      1. Zielkonto wählen · 2. Eine oder mehrere Dateien auswählen (CSV, TXT, MT940, PDF) · 3. Auf <strong>Fertig &amp; importieren</strong> klicken.
     </p>
     <div class="form-grid">
       <div><label class="field-label">Zielkonto</label><select id="impAccount" onchange="recheckPendingImport()"></select></div>
-      <div><label class="field-label">Datei auswählen</label><input type="file" id="impFile" accept=".csv,.txt,.sta,.mt940,.pdf" onchange="handleUniversalImport(this)" /></div>
+      <div><label class="field-label">Datei(en) auswählen</label><input type="file" id="impFile" accept=".csv,.txt,.sta,.mt940,.pdf" multiple onchange="handleUniversalImport(this)" /></div>
     </div>
     <div id="impPreview" style="margin-top:12px;font-size:0.86rem;color:var(--text-secondary);line-height:1.5;"></div>
     <button class="btn" id="impConfirmBtn" type="button" style="margin-top:14px;display:none;" onclick="confirmPendingImport()">Fertig &amp; importieren</button>
@@ -709,54 +764,41 @@
     <div class="palette-row">
       <button class="palette-btn" data-palette="slate" type="button" onclick="setPalette('slate')">
         <span class="swatch-strip">
-          <span class="swatch" style="background:#111522"></span>
-          <span class="swatch" style="background:#303D59"></span>
-          <span class="swatch" style="background:#98A9C4"></span>
+          <span class="swatch" style="background:#080D19"></span>
+          <span class="swatch" style="background:#1B315A"></span>
+          <span class="swatch" style="background:#6FA0FF"></span>
         </span>
         <span>Slate Navy</span>
       </button>
       <button class="palette-btn" data-palette="ocean" type="button" onclick="setPalette('ocean')">
         <span class="swatch-strip">
-          <span class="swatch" style="background:#0D1416"></span>
-          <span class="swatch" style="background:#2A8C78"></span>
-          <span class="swatch" style="background:#42BDA4"></span>
+          <span class="swatch" style="background:#051214"></span>
+          <span class="swatch" style="background:#006D66"></span>
+          <span class="swatch" style="background:#12CDB3"></span>
         </span>
         <span>Ocean Teal</span>
       </button>
       <button class="palette-btn" data-palette="classic" type="button" onclick="setPalette('classic')">
         <span class="swatch-strip">
-          <span class="swatch" style="background:#1C1C1E"></span>
-          <span class="swatch" style="background:#007AFF"></span>
-          <span class="swatch" style="background:#DCE3EF"></span>
+          <span class="swatch" style="background:#000000"></span>
+          <span class="swatch" style="background:#0062E0"></span>
+          <span class="swatch" style="background:#2E92FF"></span>
         </span>
         <span>Classic iOS</span>
       </button>
     </div>
 
-    <div class="section-label">Konten &amp; Nutzung</div>
-    <div class="card" style="padding:12px 14px;margin-bottom:12px;">
-      <div class="form-grid" style="margin-bottom:8px;">
-        <div><label class="field-label">Bank / Kontoname</label><input type="text" id="newAccName" placeholder="z. B. ING Girokonto" /></div>
-        <div><label class="field-label">Nutzung (Unterzeile)</label><input type="text" id="newAccRole" placeholder="z. B. Hauptkonto, Tagesgeld" /></div>
-      </div>
-      <div style="margin-bottom:8px;"><label class="field-label">IBAN (optional)</label><input type="text" id="newAccIban" placeholder="DE00 0000 0000 …" /></div>
-      <div style="display:flex;gap:8px;align-items:flex-end;">
-        <div style="flex:1;"><label class="field-label">Kürzel (max. 4 Zeichen)</label><input type="text" id="newAccLabel" maxlength="4" placeholder="ING" /></div>
-        <div><label class="field-label">Farbe</label><input type="color" id="newAccColor" class="color-picker" value="#536684" /></div>
-        <button class="btn" style="width:auto;padding:10px 16px;" type="button" onclick="addAccount()">+ Hinzufügen</button>
-      </div>
-    </div>
-    <div class="card" style="padding:10px 14px;margin-bottom:16px;" id="settingsAccountsList"></div>
+    <div class="section-label">Verwaltung</div>
+    <button class="btn btn-secondary" type="button" style="text-align:left;margin-bottom:16px;" onclick="openSheet('sheetAccounts')">Konten &amp; Spaces verwalten ›</button>
 
-    <div class="section-label">Archivierte Konten</div>
-    <div class="card" style="padding:10px 14px;margin-bottom:16px;" id="archivedAccountsList"></div>
-
-    <div class="section-label">Eigene IBANs (Zwischenbuchungen neutral)</div>
+    <div class="section-label">Eigene IBANs &amp; Namen (Umbuchungen neutral)</div>
     <div class="card" style="padding:14px;margin-bottom:16px;">
       <label class="field-label">Zusätzliche IBANs (komma- oder zeilengetrennt)</label>
       <textarea id="ownIbansInput" placeholder="DE89 3704 0044 0532 0130 00&#10;DE12 5001 0517 ..." onchange="saveOwnIbans(this.value)"></textarea>
+      <label class="field-label" style="margin-top:12px;">Eigene Namen &amp; N26-Spaces (komma- oder zeilengetrennt)</label>
+      <textarea id="ownNamesInput" placeholder="Hauptkonto, Tagesgeldkonto, Berkan Güler" onchange="saveOwnNames(this.value)"></textarea>
       <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:6px;">
-        Konto-IBANs von der Home-Fläche zählen automatisch ebenfalls als eigene IBAN.
+        Konto-IBANs und Kontonamen von der Home-Fläche zählen automatisch mit. Namen ohne IBAN (z. B. N26 Spaces) erkennt die App so als Umbuchung.
       </div>
     </div>
 
@@ -796,6 +838,30 @@
         <input type="file" accept=".json" style="display:none;" onchange="importBackup(this)" />
       </label>
     </div>
+  </div>
+
+  <!-- SHEET: KONTEN & SPACES (Untermenü) -->
+  <div class="sheet" id="sheetAccounts">
+    <div class="sheet-handle-area" data-sheet="sheetAccounts"><div class="sheet-handle"></div></div>
+    <div class="sheet-title"><span><button class="btn-del" type="button" aria-label="Zurück" onclick="openSheet('sheetSettings')">‹</button> Konten &amp; Spaces</span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
+
+    <div class="section-label" style="margin-top:0;">Bankkonto / Space hinzufügen</div>
+    <div class="card" style="padding:12px 14px;margin-bottom:12px;">
+      <div class="form-grid" style="margin-bottom:8px;">
+        <div><label class="field-label">Bank / Kontoname</label><input type="text" id="newAccName" placeholder="z. B. ING Girokonto" /></div>
+        <div><label class="field-label">Nutzung (Unterzeile)</label><input type="text" id="newAccRole" placeholder="z. B. Hauptkonto, Tagesgeld" /></div>
+      </div>
+      <div style="margin-bottom:8px;"><label class="field-label">IBAN (optional)</label><input type="text" id="newAccIban" placeholder="DE00 0000 0000 …" /></div>
+      <div style="display:flex;gap:8px;align-items:flex-end;">
+        <div style="flex:1;"><label class="field-label">Kürzel (max. 4 Zeichen)</label><input type="text" id="newAccLabel" maxlength="4" placeholder="ING" /></div>
+        <div><label class="field-label">Farbe</label><input type="color" id="newAccColor" class="color-picker" value="#1B315A" /></div>
+        <button class="btn" style="width:auto;padding:10px 16px;" type="button" onclick="addAccount()">+ Hinzufügen</button>
+      </div>
+    </div>
+    <div class="card" style="padding:10px 14px;margin-bottom:16px;" id="settingsAccountsList"></div>
+
+    <div class="section-label">Archivierte Konten</div>
+    <div class="card" style="padding:10px 14px;margin-bottom:16px;" id="archivedAccountsList"></div>
   </div>
 
   <div class="sheet" id="sheetRules">
@@ -840,15 +906,16 @@
     const ARCHIVE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>';
 
     const DEFAULT_COLORS = {
-      Gehalt: '#98A9C4', Lebensmittel: '#536684', Wohnen: '#303D59',
-      Mobilität: '#7B8FA9', Abos: '#647692', Freizeit: '#C94A5A',
-      Sparen: '#DCE3EF', Umbuchung: '#8E9BAE'
+      Gehalt: '#0B8259', Lebensmittel: '#E05A2B', Wohnen: '#5B3CC4',
+      Mobilität: '#0077B6', Abos: '#B5179E', Freizeit: '#D62839',
+      Sparen: '#006D66', Umbuchung: '#5D6B82'
     };
 
     const DEFAULT_STATE = {
       budget: 1500,
       accounts: [],
       ownIbans: [],
+      ownNames: ['Berkan Güler', 'Berkan Gueler', 'Güler Berkan', 'Gueler Berkan', 'Hauptkonto', 'Tagesgeld', 'Tagesgeldkonto', 'Sparkonto'],
       categories: ['Gehalt', 'Lebensmittel', 'Wohnen', 'Mobilität', 'Abos', 'Freizeit', 'Sparen', 'Umbuchung'],
       categoryColors: Object.assign({}, DEFAULT_COLORS),
       transactions: [],
@@ -869,18 +936,70 @@
     let pendingImportTxs = [];
 
     function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return cloneDefault();
-        const parsed = JSON.parse(raw);
-        return Object.assign(cloneDefault(), parsed, {
-          ownIbans: Array.isArray(parsed.ownIbans) ? parsed.ownIbans : [],
-          categoryColors: Object.assign({}, DEFAULT_COLORS, parsed.categoryColors || {})
-        });
-      } catch (e) { return cloneDefault(); }
+    function loadState(parsed) {
+      if (!parsed) return cloneDefault();
+      return Object.assign(cloneDefault(), parsed, {
+        ownIbans: Array.isArray(parsed.ownIbans) ? parsed.ownIbans : [],
+        ownNames: Array.isArray(parsed.ownNames) ? parsed.ownNames : DEFAULT_STATE.ownNames.slice(),
+        categoryColors: Object.assign({}, DEFAULT_COLORS, parsed.categoryColors || {})
+      });
     }
-    function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    /* === LOKALE VERSCHLÜSSELUNG (AES-GCM, Passwort nie gespeichert) === */
+    const VAULT_KEY = 'finanzcockpit_vault_v1', VAULT_SALT_KEY = 'finanzcockpit_vault_salt_v1';
+    const enc = new TextEncoder(), dec = new TextDecoder();
+    const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+    const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    let vaultKey = null, saveChain = Promise.resolve();
+
+    async function deriveKey(pass, salt) {
+      const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, base,
+        { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+    async function seal(obj, key) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)));
+      return { v: 1, iv: b64(iv), data: b64(ct) };
+    }
+    async function open(vault, key) {
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(vault.iv) }, key, unb64(vault.data));
+      return JSON.parse(dec.decode(plain));
+    }
+    function saveLocal() {
+      if (!vaultKey) return;
+      const snap = JSON.stringify(state), key = vaultKey;
+      saveChain = saveChain.then(async () => {
+        localStorage.setItem(VAULT_KEY, JSON.stringify(await seal(JSON.parse(snap), key)));
+      }).catch(() => {});
+    }
+    async function unlockVault() {
+      const pass = document.getElementById('vaultPass').value;
+      const confirmEl = document.getElementById('vaultConfirm');
+      const err = document.getElementById('vaultError');
+      err.textContent = '';
+      const isNew = !localStorage.getItem(VAULT_KEY);
+      try {
+        if (isNew) {
+          if (pass.length < 8) { err.textContent = 'Mindestens 8 Zeichen.'; return; }
+          if (pass !== confirmEl.value) { err.textContent = 'Passwörter stimmen nicht überein.'; return; }
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          vaultKey = await deriveKey(pass, salt);
+          const old = localStorage.getItem(STORAGE_KEY);
+          if (old) { try { state = loadState(JSON.parse(old)); } catch (e) {} localStorage.removeItem(STORAGE_KEY); }
+          localStorage.setItem(VAULT_SALT_KEY, b64(salt));
+          localStorage.setItem(VAULT_KEY, JSON.stringify(await seal(state, vaultKey)));
+        } else {
+          const salt = unb64(localStorage.getItem(VAULT_SALT_KEY));
+          vaultKey = await deriveKey(pass, salt);
+          state = loadState(await open(JSON.parse(localStorage.getItem(VAULT_KEY)), vaultKey));
+        }
+        document.getElementById('vaultPass').value = ''; confirmEl.value = '';
+        document.getElementById('vaultScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        startApp();
+      } catch (e) { vaultKey = null; err.textContent = 'Falsches Passwort.'; }
+    }
     function setStatus(online, text) {
       document.getElementById('statusDot').className = online ? 'dot online' : 'dot';
       document.getElementById('statusText').textContent = text;
@@ -911,7 +1030,18 @@
       saveAll();
       renderAll();
     }
-    function isOwnTransfer(desc, iban) {
+    function fold(s) { return String(s || '').toLowerCase().replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+    function getOwnNameSet() {
+      const list = Array.isArray(state.ownNames) ? state.ownNames.slice() : [];
+      (state.accounts || []).forEach(a => list.push(a.name, a.role, a.iconLabel));
+      return new Set(list.map(fold).filter(Boolean));
+    }
+    function saveOwnNames(raw) {
+      state.ownNames = String(raw || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+      saveAll();
+      renderAll();
+    }
+    function isOwnTransfer(desc, iban, partner) {
       const ownSet = getOwnIbanSet();
       const normTxIban = normalizeIban(iban);
       if (normTxIban && ownSet.has(normTxIban)) return true;
@@ -920,7 +1050,11 @@
       for (const own of ownSet) {
         if (own.length >= 12 && textNorm.includes(own)) return true;
       }
-      return /umbuchung|übertrag|transfer|eigenübertrag/i.test(String(desc || ''));
+      const df = fold(desc), pf = fold(partner), names = [...getOwnNameSet()];
+      const lead = fold(String(desc || '').slice(0, 120));
+      const transferHint = /transfer|überweisung|ueberweisung|gutschrift|lastschrift|dauerauftrag|umbuchung|echtzeit|space/i.test(df);
+      if (transferHint && ((pf && names.includes(pf)) || names.some(n => n.length >= 3 && lead.includes(n)))) return true;
+      return /umbuchung|eigenübertrag|eigenuebertrag|übertrag zwischen|transfer between|between spaces|zwischen spaces/i.test(df);
     }
 
     function bankIconHtml(accountId, small) {
@@ -1005,8 +1139,8 @@
       document.documentElement.classList.toggle('dark', isDark);
       const pal = document.documentElement.getAttribute('data-palette') || 'slate';
       const metaBg = isDark
-        ? (pal === 'ocean' ? '#0D1416' : pal === 'classic' ? '#000000' : '#111522')
-        : (pal === 'ocean' ? '#EEF3F4' : pal === 'classic' ? '#F2F2F7' : '#DCE3EF');
+        ? (pal === 'ocean' ? '#051214' : pal === 'classic' ? '#000000' : '#080D19')
+        : (pal === 'ocean' ? '#D6ECEC' : pal === 'classic' ? '#E4EBF5' : '#CFD9EA');
       document.getElementById('metaThemeColor').setAttribute('content', metaBg);
       document.querySelectorAll('.seg-btn[data-theme]').forEach(btn => btn.classList.toggle('active', btn.dataset.theme === mode));
     }
@@ -1251,7 +1385,12 @@
     async function logoutUser() {
       if (fbUnsub) { fbUnsub(); fbUnsub = null; }
       if (fbAuth && fbAuthMod) await fbAuthMod.signOut(fbAuth);
-      closeAllSheets(); document.getElementById('authScreen').classList.remove('hidden'); setStatus(false, 'Abgemeldet');
+      closeAllSheets();
+      vaultKey = null; state = loadState();
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('vaultScreen').classList.remove('hidden');
+      setStatus(false, 'Abgemeldet');
     }
 
     /* === NAVIGATION MIT WISCH-ANIMATION & SHEETS === */
@@ -1345,7 +1484,7 @@
             <div class="acc-bal ${a.hidden ? 'masked' : ''}">${a.hidden ? '•••• €' : fmt(balances[a.id])}</div>
           </div>
         `).join('')
-        : '<div class="empty">Noch keine Konten vorhanden. Lege unter „⋯ → Einstellungen → Konten &amp; Nutzung“ dein erstes Konto an.</div>';
+        : '<div class="empty">Noch keine Konten vorhanden. Tippe auf das <strong>+</strong> unten rechts, um dein erstes Konto anzulegen.</div>';
 
       const settingsAccEl = document.getElementById('settingsAccountsList');
       if (settingsAccEl) {
@@ -1393,6 +1532,10 @@
       const ownEl = document.getElementById('ownIbansInput');
       if (ownEl && document.activeElement !== ownEl) {
         ownEl.value = (state.ownIbans || []).join('\n');
+      }
+      const namesEl = document.getElementById('ownNamesInput');
+      if (namesEl && document.activeElement !== namesEl) {
+        namesEl.value = (state.ownNames || []).join(', ');
       }
 
       renderInsights();
@@ -1442,13 +1585,13 @@
 
       document.getElementById('txList').innerHTML = txFiltered.length
         ? txFiltered.map(({ t, idx }) => `
-          <div class="list-row">
+          <div class="list-row clickable" onclick="openTxSheet(${idx})">
             ${bankIconHtml(t.accountId, true)}
             <div class="row-main">
               <div class="row-title"><span class="cat-dot" style="background:${getCatColor(t.category)};"></span><span>${esc(t.desc)}</span></div>
-              <div class="row-sub">${t.date} · ${esc(accMap[t.accountId] || t.accountId)} · ${esc(t.category)}${t.iban ? ' · ' + esc(t.iban) : ''}</div>
+              <div class="row-sub">${t.date} · ${esc(accMap[t.accountId] || t.accountId)} · ${esc(t.category)}${t.isTransfer ? ' · neutral' : ''}${t.iban ? ' · ' + esc(t.iban) : ''}</div>
             </div>
-            <div class="row-right"><strong class="${amtClass(t)}">${fmt(t.amount)}</strong><button class="btn-del" type="button" onclick="deleteTx(${idx})">×</button></div>
+            <div class="row-right"><strong class="${amtClass(t)}">${fmt(t.amount)}</strong><button class="btn-del" type="button" onclick="event.stopPropagation(); deleteTx(${idx})">×</button></div>
           </div>
         `).join('')
         : '<div class="empty">Keine passenden Buchungen gefunden.</div>';
@@ -1481,6 +1624,35 @@
       saveAll(); renderAll();
     }
     function deleteTx(idx) { state.transactions.splice(idx, 1); saveAll(); renderAll(); }
+    function openTxSheet(idx) {
+      const t = state.transactions[idx]; if (!t) return;
+      const acc = state.accounts.find(a => a.id === t.accountId);
+      document.getElementById('txEditIdx').value = idx;
+      document.getElementById('txEditDesc').textContent = t.desc || 'Buchung';
+      document.getElementById('txEditMeta').textContent = [t.date, acc ? acc.name : '', t.iban].filter(Boolean).join(' · ');
+      document.getElementById('txEditAmount').textContent = fmt(t.amount);
+      document.getElementById('txEditAmount').className = amtClass(t);
+      const sel = document.getElementById('txEditCat');
+      sel.innerHTML = [...new Set([...state.categories, t.category].filter(Boolean))].map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      sel.value = t.category || state.categories[0];
+      document.getElementById('txEditNeutral').checked = Boolean(t.isTransfer || t.category === 'Umbuchung');
+      openSheet('sheetTx');
+    }
+    function saveTxEdit() {
+      const idx = Number(document.getElementById('txEditIdx').value);
+      const t = state.transactions[idx]; if (!t) return;
+      const cat = document.getElementById('txEditCat').value;
+      const neutral = document.getElementById('txEditNeutral').checked;
+      t.category = (!neutral && cat === 'Umbuchung') ? 'Sonstiges' : cat;
+      t.isTransfer = neutral;
+      delete t.txKey;
+      t.txKey = buildTxKey(t);
+      closeAllSheets(); saveAll(); renderAll();
+    }
+    function deleteTxFromSheet() {
+      const idx = Number(document.getElementById('txEditIdx').value);
+      closeAllSheets(); if (idx >= 0) deleteTx(idx);
+    }
 
     /* === FIXKOSTEN SHEET === */
     function openFixSheet(idx) {
@@ -1542,28 +1714,36 @@
     function getExistingTxKeys() { const m = new Map(); state.transactions.forEach(t => { const k = t.txKey || buildTxKey(t); m.set(k, (m.get(k) || 0) + 1); }); return m; }
     function takeKey(m, k) { const n = m.get(k) || 0; if (n > 0) { m.set(k, n - 1); return true; } return false; }
     async function handleUniversalImport(input) {
-      const file = input.files[0]; if (!file) return;
+      const files = Array.from(input.files || []); if (!files.length) return;
       const accId = document.getElementById('impAccount').value;
       const preview = document.getElementById('impPreview');
       const btn = document.getElementById('impConfirmBtn');
-      if (!accId) { preview.textContent = 'Bitte lege zuerst unter „Einstellungen → Konten & Nutzung“ ein Konto an.'; btn.style.display = 'none'; input.value = ''; return; }
-      preview.textContent = 'Analysiere Datei im Hintergrund …'; btn.style.display = 'none'; pendingImportTxs = [];
-      try {
-        let parsed = [];
-        if (file.name.toLowerCase().endsWith('.pdf')) parsed = await parsePdfToTxs(file);
-        else {
-          const text = await readFileAsText(file);
-          parsed = (/:20:/.test(text.slice(0, 1500)) && /:61:/.test(text.slice(0, 1500))) ? parseMt940ToTxs(text) : parseCsvToTxs(text);
-        }
-        pendingImportTxs = parsed; recheckPendingImport();
-      } catch (e) { preview.textContent = 'Fehler beim Einlesen: ' + e.message; }
+      if (!accId) { preview.textContent = 'Bitte lege zuerst über das „+“ auf Home ein Konto an.'; btn.style.display = 'none'; input.value = ''; return; }
+      preview.textContent = `Analysiere ${files.length} Datei${files.length > 1 ? 'en' : ''} …`; btn.style.display = 'none'; pendingImportTxs = [];
+      const errors = [];
+      for (const file of files) {
+        try {
+          let parsed = [];
+          const low = file.name.toLowerCase();
+          const head = await file.slice(0, 4).text();
+          if (low.endsWith('.pdf') || head.startsWith('%PDF')) parsed = await parsePdfToTxs(file);
+          else {
+            const text = await readFileAsText(file);
+            parsed = (/:20:/.test(text.slice(0, 1500)) && /:61:/.test(text.slice(0, 1500))) ? parseMt940ToTxs(text) : parseCsvToTxs(text);
+          }
+          if (!parsed.length) errors.push(`${file.name}: keine Buchungen erkannt`);
+          pendingImportTxs = pendingImportTxs.concat(parsed);
+        } catch (e) { errors.push(`${file.name}: ${e.message}`); }
+      }
+      recheckPendingImport(errors);
       input.value = '';
     }
-    function recheckPendingImport() {
+    function recheckPendingImport(errors) {
       const preview = document.getElementById('impPreview');
       const btn = document.getElementById('impConfirmBtn');
       const accId = document.getElementById('impAccount').value;
-      if (!pendingImportTxs.length || !accId) { btn.style.display = 'none'; return; }
+      const errHtml = errors && errors.length ? `<div style="color:var(--red);margin-bottom:8px;">${errors.map(e => esc(e)).join('<br>')}</div>` : '';
+      if (!pendingImportTxs.length || !accId) { btn.style.display = 'none'; preview.innerHTML = errHtml || 'Keine Buchungen erkannt.'; return; }
       const existingKeys = getExistingTxKeys();
       let newCount = 0, dupCount = 0;
       const dates = pendingImportTxs.map(t => t.date).filter(Boolean).sort();
@@ -1572,7 +1752,7 @@
         if (takeKey(existingKeys, key)) dupCount++; else newCount++;
       });
       const rangeText = dates.length ? `Zeitraum: ${dates[0]} bis ${dates[dates.length - 1]}` : '';
-      preview.innerHTML = `<strong>${pendingImportTxs.length}</strong> Buchungen erkannt${rangeText ? ' · ' + rangeText : ''}<br><span style="color:var(--teal);font-weight:600;">${newCount} neue Buchungen</span> werden übernommen` + (dupCount > 0 ? ` · <strong>${dupCount} Duplikate</strong> werden automatisch übersprungen.` : '.');
+      preview.innerHTML = errHtml + `<strong>${pendingImportTxs.length}</strong> Buchungen erkannt${rangeText ? ' · ' + rangeText : ''}<br><span style="color:var(--teal);font-weight:600;">${newCount} neue Buchungen</span> werden übernommen` + (dupCount > 0 ? ` · <strong>${dupCount} Duplikate</strong> werden automatisch übersprungen.` : '.');
       preview.innerHTML += importSummaryHtml(pendingImportTxs);
       btn.style.display = newCount > 0 ? 'block' : 'none';
       btn.textContent = `Fertig & ${newCount} Buchungen importieren`;
@@ -1616,7 +1796,7 @@
       if (/miete|strom|gas|stadtwerke|rundfunk/.test(d)) return 'Wohnen';
       if (/tank|aral|shell|esso|db |bahn|adac/.test(d)) return 'Mobilität';
       if (/spotify|netflix|icloud|apple|amazon prime|dazn/.test(d)) return 'Abos';
-      if (/zins|dividend/.test(d)) return 'Zinsen';
+      if (/zins|dividend|interest|habenzinsen/.test(d)) return 'Zinsen';
       return Number(amount) > 0 ? 'Gehalt' : 'Sonstiges';
     }
     function parseMt940ToTxs(rawText) {
@@ -1648,7 +1828,7 @@
       rawText.split(/\r?\n/).forEach(l => { buf = buf ? buf + ' ' + l : l; if ((buf.match(/"/g) || []).length % 2 === 0) { if (buf.trim()) lines.push(buf.trim()); buf = ''; } });
       if (buf.trim()) lines.push(buf.trim());
       let headerIdx = -1, sep = ';', tr = false;
-      const colMap = { date: -1, desc: -1, partner: -1, amount: -1, iban: -1, type: -1, fee: -1, tax: -1, soll: -1, haben: -1 };
+      const colMap = { date: -1, desc: -1, partner: -1, amount: -1, iban: -1, type: -1, fee: -1, tax: -1, soll: -1, haben: -1, accountName: -1 };
       for (let i = 0; i < Math.min(lines.length, 25); i++) {
         const best = [';', ',', '\t'].map(x => [x, splitCsvLine(lines[i], x)]).sort((a, b) => b[1].length - a[1].length)[0];
         const cols = best[1].map(c => c.toLowerCase());
@@ -1666,9 +1846,10 @@
             colMap.partner = cols.indexOf('counterparty_name') !== -1 ? cols.indexOf('counterparty_name') : cols.indexOf('name');
           } else {
             colMap.partner = cols.findIndex(c => /auftraggeber|empf[äa]nger|beguenstigter|zahlungspflichtiger|payee|counterparty|partner name|name/.test(c) && !/iban|bic/.test(c));
-            colMap.desc = cols.findIndex(c => /verwendungszweck|umsatzinformation|buchungstext|beschreibung|reference|purpose/.test(c));
-            colMap.type = cols.findIndex(c => /^umsatzart$/.test(c));
+            colMap.desc = cols.findIndex(c => /verwendungszweck|umsatzinformation|beschreibung|reference|purpose/.test(c));
+            colMap.type = cols.findIndex(c => /^(umsatzart|type|buchungstext|transaction type)$/.test(c));
             colMap.iban = cols.findIndex(c => /iban|kontonummer|account number/.test(c));
+            colMap.accountName = cols.findIndex(c => /^(account name|space|konto)$/.test(c));
           }
           break;
         }
@@ -1681,29 +1862,34 @@
         let amount = colMap.soll !== -1 ? (parseGermanAmount(parts[colMap.haben]) || 0) - (parseGermanAmount(parts[colMap.soll]) || 0) : parseGermanAmount(colMap.amount !== -1 ? parts[colMap.amount] : parts[2]);
         if (isNaN(amount)) continue;
         const get = k => (colMap[k] !== -1 && parts[colMap[k]]) || '';
-        const type = get('type');
+        const rawDate = get('date') || parts[0];
+        if (!/(\d{2}\.\d{2}\.\d{2,4})|^(\d{4}-\d{2}-\d{2})/.test(rawDate)) continue;
+        const type = get('type'), partner = get('partner'), purpose = colMap.desc !== -1 ? get('desc') : (parts[1] || '');
         if (tr) amount += (parseGermanAmount(get('fee')) || 0) + (parseGermanAmount(get('tax')) || 0);
-        const desc = (tr ? [type, get('partner'), get('desc')] : [get('type'), get('partner'), colMap.desc !== -1 ? get('desc') : (parts[1] || '')]).filter(Boolean).join(' – ').slice(0, 120) || 'CSV-Buchung';
+        const fallbackName = (!partner && !purpose && colMap.accountName !== -1) ? get('accountName') : '';
+        const desc = (tr ? [type, partner, purpose] : [type, partner, purpose, fallbackName]).filter(Boolean).join(' – ').slice(0, 120) || 'CSV-Buchung';
         const iban = get('iban');
-        let category = null, isTransfer = isOwnTransfer(desc, iban);
-        if (colMap.soll !== -1 && !isTransfer && /^(gutschrift|überweisung|ueberweisung|rücklastschrift|dauerauftrag)/i.test(type)) isTransfer = true;
+        let category = null, isTransfer = isOwnTransfer(desc, iban, partner);
+        if (/interest|habenzinsen/i.test(type)) category = 'Zinsen';
         if (tr && !isTransfer) {
           if (/sell|inbound|outbound|deposit|withdraw|transfer/i.test(type)) isTransfer = true;
           else if (/buy|savings?_?plan|sparplan/i.test(type) && state.categories.includes('Sparen')) category = 'Sparen';
         }
-        txs.push({ date: normalizeDate(get('date') || parts[0]), category: isTransfer ? 'Umbuchung' : (category || autoDetectCategory(desc, amount)), desc, iban, amount, isTransfer });
+        txs.push({ date: normalizeDate(rawDate), category: isTransfer ? 'Umbuchung' : (category || autoDetectCategory(desc, amount)), desc, iban, amount, isTransfer });
       }
       return txs;
     }
     function parseStatementLines(lines) {
       const yearM = lines.join(' ').match(/\b(20\d{2})\b/), defYear = yearM ? yearM[1] : String(nowDate.getFullYear());
       const AMT = /([-+])?\s?(\d{1,3}(?:\.\d{3})*,\d{2})\s?([-+]|S|H)?$/;
-      const SKIP = /saldo|kontostand|summe|übertrag|uebertrag|seite \d|rechnungsabschluss|zinssatz/i;
+      const SKIP = /saldo|kontostand|summe|übertrag|uebertrag|seite[\s:]*\d|rechnungsabschluss|zinssatz|freistellungs|genehmigung|einwendungen|datum erläuterung|lfd\. buchungs|auszug nr|kontonummer:|erstellungsdatum|auftrag zinserträge/i;
       const txs = []; let cur = null;
       const flush = () => {
         if (cur && cur.amount !== undefined) {
           const desc = cur.parts.join(' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'PDF-Buchung';
-          const im = desc.match(/[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}/), iban = im ? im[0].replace(/\s+/g, '') : '';
+          const im = desc.match(/\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b/);
+          let iban = im ? im[0] : '';
+          if (/^DE/.test(iban)) iban = iban.slice(0, 22);
           const isTransfer = isOwnTransfer(desc, iban);
           txs.push({ date: cur.date, category: isTransfer ? 'Umbuchung' : autoDetectCategory(desc, cur.amount), desc, iban, amount: cur.amount, isTransfer });
         }
@@ -1718,8 +1904,8 @@
         return { amount, rest: text.slice(0, m.index).trim() };
       };
       lines.forEach(line => {
-        const d = line.match(/^(\d{2})\.(\d{2})\.(\d{2,4})?\s+(.*)$/);
-        if (d) {
+        const d = line.match(/^(?:\d{1,3}\s+)?(\d{2})\.(\d{2})\.(\d{2,4})?\b(.*)$/);
+        if (d && !/^datum\b/i.test(d[4])) {
           const a = takeAmount(d[4]);
           if (cur && cur.amount !== undefined && !a) { cur.parts.push(d[4]); return; }
           flush();
@@ -1729,7 +1915,7 @@
         }
         if (!cur || SKIP.test(line)) return;
         if (cur.amount === undefined) { const a = takeAmount(line); if (a) { cur.amount = a.amount; if (a.rest) cur.parts.push(a.rest); return; } }
-        if (cur.parts.length < 5) cur.parts.push(line);
+        if (cur.parts.length < 6) cur.parts.push(line);
       });
       flush();
       return txs;
@@ -1840,20 +2026,29 @@
     function disconnectFirebase() { if (fbUnsub) fbUnsub(); fbDb = null; fbDocRef = null; localStorage.removeItem(FB_CONFIG_KEY); setStatus(false, 'Lokal'); document.getElementById('fbMsg').textContent = 'Verbindung getrennt.'; }
 
     /* === BACKUP === */
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    async function exportBackup() {
+      if (!vaultKey) return;
+      const vault = await seal(state, vaultKey);
+      vault.salt = localStorage.getItem(VAULT_SALT_KEY);
+      const blob = new Blob([JSON.stringify(vault, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = 'finanzcockpit-backup-' + today + '.json'; a.click(); URL.revokeObjectURL(url);
     }
     function importBackup(input) {
       const file = input.files[0]; if (!file) return;
       const r = new FileReader();
-      r.onload = () => {
+      r.onload = async () => {
         try {
           const parsed = JSON.parse(r.result);
-          state = Object.assign(cloneDefault(), parsed, { ownIbans: Array.isArray(parsed.ownIbans) ? parsed.ownIbans : [], categoryColors: Object.assign({}, DEFAULT_COLORS, (parsed.categoryColors || {})) });
+          let data = parsed;
+          if (parsed.v === 1 && parsed.data) {
+            const key = parsed.salt === localStorage.getItem(VAULT_SALT_KEY) ? vaultKey
+              : await deriveKey(prompt('Tresor-Passwort der Sicherung:') || '', unb64(parsed.salt));
+            data = await open(parsed, key);
+          }
+          state = loadState(data);
           saveAll(); renderAll(); closeAllSheets();
-        } catch (e) { alert('Backup konnte nicht gelesen werden.'); }
+        } catch (e) { alert('Backup konnte nicht entsperrt werden.'); }
       };
       r.readAsText(file, 'utf-8');
     }
@@ -1982,7 +2177,12 @@
     /* === INIT === */
     document.getElementById('txDate').value = today;
     applyPalette(localStorage.getItem(PALETTE_KEY) || 'slate');
-    renderAll();
+    if (!localStorage.getItem(VAULT_KEY)) {
+      document.getElementById('vaultTitle').textContent = 'Tresor einrichten';
+      document.getElementById('vaultSub').textContent = 'Setze ein Passwort zum Verschlüsseln deiner Daten auf diesem Gerät.';
+      document.getElementById('vaultConfirmWrap').style.display = 'block';
+      document.getElementById('vaultBtn').textContent = 'Tresor erstellen';
+    }
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAI4UK-SVWCEYouPiQBCQqnXT-gZUUFhng",
@@ -1993,12 +2193,15 @@
       messagingSenderId: "921713891988",
       appId: "1:921713891988:web:f9944456bf754fa6fff281"
     };
-    const savedCfg = localStorage.getItem(FB_CONFIG_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG);
-    if (savedCfg) {
-      document.getElementById('firebaseConfigInput').value = savedCfg;
-      document.getElementById('authFbCfgInput').value = savedCfg;
-      try { initFirebase(JSON.parse(savedCfg)); } catch (e) {}
-    } else { document.getElementById('authCfgBox').classList.add('open'); }
+    function startApp() {
+      renderAll();
+      const savedCfg = localStorage.getItem(FB_CONFIG_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG);
+      if (savedCfg) {
+        document.getElementById('firebaseConfigInput').value = savedCfg;
+        document.getElementById('authFbCfgInput').value = savedCfg;
+        try { initFirebase(JSON.parse(savedCfg)); } catch (e) {}
+      } else { document.getElementById('authCfgBox').classList.add('open'); }
+    }
   </script>
 </body>
 </html>
