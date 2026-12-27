@@ -441,16 +441,6 @@
       content: ""; position: absolute; top: -6px; left: 50%; width: 32px; height: 3px;
       margin-left: -16px; border-radius: 0 0 3px 3px; background: var(--teal);
     }
-    .home-add-btn {
-      position: fixed; right: 18px; bottom: calc(76px + env(safe-area-inset-bottom));
-      width: 56px; height: 56px; border-radius: 50%; border: none;
-      background: var(--teal); color: var(--accent-text);
-      font-size: var(--fs-2xl); font-weight: 300; line-height: 1; display: none;
-      align-items: center; justify-content: center; cursor: pointer; z-index: 79;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
-    }
-    #view-home.active .home-add-btn { display: flex; }
-
     /* Bottom Sheet */
     .sheet-backdrop { position: fixed; inset: 0; background: rgba(17, 21, 34, 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 120; }
     .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
@@ -530,10 +520,10 @@
       <div class="fab-menu">
         <button class="fab-main" id="fabMain" type="button" onclick="toggleFab()" aria-label="Menü">⋯</button>
         <div class="fab-actions" id="fabActions">
-          <button class="fab-item" type="button" aria-label="CSV / PDF Import" title="CSV / PDF Import" onclick="openSheet(\'sheetImport\')">
+          <button class="fab-item" type="button" aria-label="CSV / PDF Import" title="CSV / PDF Import" onclick="openSheet('sheetImport')">
             <span class="fab-circle">↑</span>
           </button>
-          <button class="fab-item" type="button" aria-label="Einstellungen" title="Einstellungen" onclick="openSheet(\'sheetSettings\')">
+          <button class="fab-item" type="button" aria-label="Einstellungen" title="Einstellungen" onclick="openSheet('sheetSettings')">
             <span class="fab-circle dark-btn">⚙</span>
           </button>
         </div>
@@ -550,7 +540,6 @@
 
       <div class="section-label">Konten &amp; Spaces (tippen: Buchungen · lange drücken: verschieben)</div>
       <div class="accounts-grid" id="accountsGrid"></div>
-      <button class="home-add-btn" type="button" aria-label="Bankkonto hinzufügen" title="Bankkonto hinzufügen" onclick="openSheet('sheetAccounts')">+</button>
     </section>
 
     <!-- INSIGHTS VIEW -->
@@ -1691,7 +1680,7 @@
       const accId = document.getElementById('impAccount').value;
       const preview = document.getElementById('impPreview');
       const btn = document.getElementById('impConfirmBtn');
-      if (!accId) { preview.textContent = 'Bitte lege zuerst über das „+“ auf Home ein Konto an.'; btn.style.display = 'none'; input.value = ''; return; }
+      if (!accId) { preview.textContent = 'Bitte lege zuerst unter „⋯ → Einstellungen → Konten & Spaces verwalten“ ein Konto an.'; btn.style.display = 'none'; input.value = ''; return; }
       preview.textContent = `Analysiere ${files.length} Datei${files.length > 1 ? 'en' : ''} …`; btn.style.display = 'none'; pendingImportTxs = [];
       const errors = [];
       for (const file of files) {
