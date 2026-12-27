@@ -29,9 +29,21 @@
       --amber: #A35D00;
       --green-up: #0B8259;
       --shadow: 0 10px 30px rgba(10, 18, 38, 0.15);
-      --radius-lg: 22px;
+      /* 8pt grid */
+      --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 40px; --s7: 48px; --s8: 64px;
+      /* type scale */
+      --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 20px; --fs-xl: 24px; --fs-2xl: 32px; --fs-hero: 40px;
+      --lh-tight: 1.2; --lh: 1.5;
+      /* layered glass + ambient */
+      --glass-top: rgba(255, 255, 255, 0.62);
+      --glass-bottom: rgba(255, 255, 255, 0.28);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(17, 26, 48, 0.08);
+      --ambient-a: rgba(27, 49, 90, 0.06);
+      --ambient-b: rgba(11, 130, 89, 0.05);
+      --ambient-c: rgba(255, 255, 255, 0.25);
+      --radius-lg: 24px;
       --radius-md: 16px;
-      --radius-sm: 12px;
+      --radius-sm: 8px;
     }
 
     html.dark {
@@ -44,6 +56,12 @@
       --nav-bg: rgba(20, 30, 51, 0.92);
       --border: rgba(196, 214, 245, 0.22);
       --glass-highlight: inset 0 1px 0 rgba(196, 214, 245, 0.2);
+      --glass-top: rgba(196, 214, 245, 0.12);
+      --glass-bottom: rgba(196, 214, 245, 0.02);
+      --glass-rim: inset 0 1px 0 rgba(196, 214, 245, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+      --ambient-a: rgba(48, 118, 255, 0.28);
+      --ambient-b: rgba(18, 205, 179, 0.16);
+      --ambient-c: rgba(111, 160, 255, 0.14);
       --text: #F0F4FC;
       --text-secondary: #A5B8D9;
       --teal: #6FA0FF;
@@ -70,6 +88,8 @@
       --surface-subtle: #081A1D;
       --glass-field: rgba(5, 18, 20, 0.68);
       --nav-bg: rgba(12, 34, 37, 0.92);
+      --ambient-a: rgba(18, 205, 179, 0.28);
+      --ambient-b: rgba(48, 118, 255, 0.14);
       --teal: #12CDB3;
       --teal-soft: rgba(18, 205, 179, 0.28);
       --accent-text: #031B1A;
@@ -90,6 +110,8 @@
       --surface-subtle: #0C0D10;
       --glass-field: rgba(20, 21, 25, 0.7);
       --nav-bg: rgba(20, 21, 25, 0.92);
+      --ambient-a: rgba(46, 146, 255, 0.26);
+      --ambient-b: rgba(120, 90, 255, 0.16);
       --teal: #2E92FF;
       --teal-soft: rgba(46, 146, 255, 0.28);
       --accent-text: #001024;
@@ -104,45 +126,56 @@
       color: var(--text);
       min-height: 100vh;
       min-height: 100dvh;
-      line-height: 1.4;
+      font-size: var(--fs-md);
+      line-height: var(--lh);
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      background-attachment: fixed;
       transition: background 0.25s ease, color 0.25s ease;
+    }
+    html.dark body {
+      background-image:
+        radial-gradient(65% 42% at 12% -6%, var(--ambient-a), transparent 72%),
+        radial-gradient(55% 38% at 92% 14%, var(--ambient-b), transparent 74%),
+        radial-gradient(80% 46% at 50% 104%, var(--ambient-c), transparent 76%);
+    }
+    html.dark .card, html.dark .sheet, html.dark .auth-card, html.dark .list-group {
+      background-image: linear-gradient(180deg, var(--glass-top) 0%, transparent 48%);
     }
 
     /* === LOGIN OVERLAY === */
     .auth-screen {
       position: fixed; inset: 0; background: var(--bg); z-index: 300;
-      display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
+      display: flex; align-items: center; justify-content: center; padding: var(--s4); overflow-y: auto;
     }
     .auth-screen.hidden, .app-shell.hidden { display: none; }
     .auth-card {
       width: 100%; max-width: 390px; background: var(--surface-solid); border: 1px solid var(--border);
-      border-radius: 28px; padding: 32px 24px; box-shadow: var(--shadow); text-align: center;
+      border-radius: 28px; padding: var(--s5) var(--s4); box-shadow: var(--shadow); text-align: center;
     }
     .auth-logo {
       width: 60px; height: 60px; border-radius: 18px; background: var(--teal); color: var(--accent-text);
-      font-size: 1.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 14px; box-shadow: 0 8px 22px rgba(17, 21, 34, 0.25);
+      font-size: 32px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto var(--s3); box-shadow: 0 8px 22px rgba(17, 21, 34, 0.25);
     }
-    .auth-title { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.03em; }
-    .auth-sub { font-size: 0.88rem; color: var(--text-secondary); margin: 4px 0 22px; }
-    .auth-form { text-align: left; display: flex; flex-direction: column; gap: 12px; }
-    .auth-error { color: var(--red); font-size: 0.82rem; font-weight: 600; min-height: 18px; text-align: center; }
-    .auth-link { background: none; border: none; color: var(--teal); font-size: 0.82rem; font-weight: 600; cursor: pointer; margin-top: 14px; }
-    .auth-cfg-box { display: none; text-align: left; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .auth-title { font-size: var(--fs-xl); font-weight: 700; letter-spacing: -0.03em; }
+    .auth-sub { font-size: var(--fs-sm); color: var(--text-secondary); margin: var(--s1) 0 var(--s4); }
+    .auth-form { text-align: left; display: flex; flex-direction: column; gap: var(--s2); }
+    .auth-error { color: var(--red); font-size: var(--fs-sm); font-weight: 600; min-height: 18px; text-align: center; }
+    .auth-link { background: none; border: none; color: var(--teal); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; margin-top: var(--s3); }
+    .auth-cfg-box { display: none; text-align: left; margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--border); }
     .auth-cfg-box.open { display: block; }
 
     .app-shell {
       max-width: 960px; margin: 0 auto;
-      padding: calc(18px + env(safe-area-inset-top)) 16px calc(114px + env(safe-area-inset-bottom));
+      padding: calc(var(--s3) + env(safe-area-inset-top)) var(--s3) calc(var(--s8) + var(--s6) + env(safe-area-inset-bottom));
       overflow-x: hidden;
     }
 
     /* Header */
-    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; position: relative; z-index: auto; }
-    .page-title { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
-    .sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); margin-top: 2px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s3); position: relative; z-index: auto; }
+    .page-title { font-size: var(--fs-2xl); font-weight: 700; letter-spacing: -0.03em; }
+    .sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--text-secondary); margin-top: var(--s1); }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
     .dot.online { background: var(--green-up); }
 
@@ -159,20 +192,20 @@
     .fab-menu { position: relative; z-index: 75; }
     .fab-main {
       width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border);
-      background: var(--surface-solid); color: var(--text); font-size: 1.25rem; font-weight: 700;
+      background: var(--surface-solid); color: var(--text); font-size: var(--fs-lg); font-weight: 700;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
       box-shadow: var(--shadow); transition: transform 0.2s ease;
     }
     .fab-main.open { transform: rotate(90deg); }
     .fab-actions {
-      position: absolute; top: 56px; right: 0; left: auto; display: flex; flex-direction: row; align-items: flex-start; gap: 10px;
+      position: absolute; top: 56px; right: 0; left: auto; display: flex; flex-direction: row; align-items: flex-start; gap: var(--s2);
       opacity: 0; pointer-events: none; transform: translateY(-8px) scale(0.96); transform-origin: top right;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .fab-actions.open { opacity: 1; pointer-events: auto; transform: none; }
     .fab-item { flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; width: 96px; background: none; border: none; cursor: pointer; color: var(--text); font-family: inherit; }
-    .fab-label { background: var(--surface-solid); border: 1px solid var(--border); padding: 5px 9px; border-radius: 12px; font-size: 0.74rem; text-align: center; line-height: 1.25; font-weight: 600; box-shadow: var(--shadow); white-space: normal; }
-    .fab-circle { width: 52px; height: 52px; border-radius: 50%; background: var(--teal); color: var(--accent-text); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; box-shadow: 0 6px 18px rgba(17, 21, 34, 0.28); }
+    .fab-label { background: var(--surface-solid); border: 1px solid var(--border); padding: var(--s1) var(--s2); border-radius: 12px; font-size: var(--fs-xs); text-align: center; line-height: 1.25; font-weight: 600; box-shadow: var(--shadow); white-space: normal; }
+    .fab-circle { width: 52px; height: 52px; border-radius: 50%; background: var(--teal); color: var(--accent-text); display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 6px 18px rgba(17, 21, 34, 0.28); }
     .fab-circle.dark-btn { background: var(--surface-elevated); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); }
 
     /* Views + Wisch-Animation */
@@ -192,36 +225,36 @@
     /* Cards (deckend, damit nur die einzelnen Felder glasig sind) */
     .card {
       background: var(--surface-solid);
-      border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px;
+      border-radius: var(--radius-lg); padding: var(--s4); margin-bottom: var(--s3);
       border: 1px solid var(--border); box-shadow: var(--shadow);
     }
-    .section-label { font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin: 22px 6px 8px; }
+    .section-label { font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin: var(--s4) var(--s2) var(--s2); }
 
     /* Hero Balance */
-    .hero-label { font-size: 0.85rem; color: var(--text-secondary); font-weight: 500; }
-    .hero-value { font-size: clamp(2rem, 10vw, 2.55rem); font-weight: 700; letter-spacing: -0.04em; margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .hero-sub { font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px; }
-    .hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .hero-label { font-size: var(--fs-sm); color: var(--text-secondary); font-weight: 500; }
+    .hero-value { font-size: clamp(32px, 10vw, var(--fs-hero)); font-weight: 700; letter-spacing: -0.04em; margin-top: var(--s1); font-variant-numeric: tabular-nums; }
+    .hero-sub { font-size: var(--fs-xs); color: var(--text-secondary); margin-top: var(--s1); }
+    .hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--border); }
     .form-grid > *, .hero-grid > div { min-width: 0; }
-    .mini-label { font-size: 0.74rem; color: var(--text-secondary); }
-    .mini-val { font-size: clamp(0.88rem, 3.9vw, 1.05rem); font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .mini-label { font-size: var(--fs-xs); color: var(--text-secondary); }
+    .mini-val { font-size: var(--fs-md); font-weight: 600; margin-top: var(--s1); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     .teal { color: var(--teal); }
     .red { color: var(--red); }
 
     /* Bank Icons */
     .bank-icon {
       width: 30px; height: 30px; border-radius: 9px; color: #DCE3EF;
-      font-size: 0.62rem; font-weight: 800; letter-spacing: -0.02em;
+      font-size: 10px; font-weight: 800; letter-spacing: -0.02em;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .bank-icon.sm { width: 26px; height: 26px; border-radius: 8px; font-size: 0.56rem; }
+    .bank-icon.sm { width: 26px; height: 26px; border-radius: 8px; font-size: 10px; }
 
     /* Accounts Grid + IBAN Pill */
-    .accounts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; }
+    .accounts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: var(--s2); }
     .acc-card {
       background: var(--surface-solid);
       border: 1px solid var(--border); border-radius: var(--radius-md);
-      padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      padding: var(--s3); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s2);
       box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s ease;
       min-width: 0;
     }
@@ -232,82 +265,89 @@
     .icon-btn {
       width: 30px; height: 30px; border-radius: 50%; border: none;
       background: var(--surface-subtle); color: var(--text-secondary);
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: var(--fs-sm);
     }
     .icon-btn.active { color: var(--teal); background: var(--teal-soft); }
-    .acc-name { font-weight: 600; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .acc-role { font-size: 0.73rem; color: var(--text-secondary); margin-top: 1px; }
+    .acc-name { font-weight: 600; font-size: var(--fs-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .acc-role { font-size: var(--fs-xs); color: var(--text-secondary); margin-top: 1px; }
     .acc-iban-btn {
       display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
       background: var(--glass-field); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
       border: 1px solid var(--border); color: var(--text-secondary);
       box-shadow: var(--glass-highlight), 0 2px 8px rgba(17, 21, 34, 0.05);
-      border-radius: 8px; padding: 4px 7px; font-size: 0.66rem; font-weight: 600;
+      border-radius: 8px; padding: 4px 7px; font-size: var(--fs-xs); font-weight: 600;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; cursor: pointer;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .acc-bal { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .acc-bal { font-size: var(--fs-lg); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
     .acc-bal.masked { letter-spacing: 0.1em; color: var(--text-secondary); }
 
     /* Period Switcher & Month Carousel */
-    .period-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
-    .period-title { font-weight: 700; font-size: 1.05rem; }
-    .nav-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .months-carousel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: 4px 2px 14px; scrollbar-width: none; }
+    .period-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: var(--s2); }
+    .period-title { font-weight: 700; font-size: var(--fs-md); }
+    .nav-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); font-size: var(--fs-lg); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .months-carousel { display: flex; gap: var(--s2); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: 4px 2px 14px; scrollbar-width: none; }
     .months-carousel::-webkit-scrollbar { display: none; }
     .month-card { flex: 0 0 175px; scroll-snap-align: start; background: var(--surface-solid); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow); cursor: pointer; }
     .month-card.current { border-color: var(--teal); }
-    .month-card-name { font-weight: 700; font-size: 1rem; margin-bottom: 10px; }
-    .month-card-row { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
-    .month-card-net { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-weight: 700; font-size: 0.92rem; display: flex; justify-content: space-between; }
+    .month-card-name { font-weight: 700; font-size: var(--fs-md); margin-bottom: 10px; }
+    .month-card-row { display: flex; justify-content: space-between; font-size: var(--fs-xs); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+    .month-card-net { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-weight: 700; font-size: var(--fs-sm); display: flex; justify-content: space-between; }
 
     /* Search & Filter Toolbar (Glas-Pills) */
-    .filter-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .filter-bar { display: flex; flex-direction: column; gap: var(--s2); margin-bottom: 14px; }
     .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .toggle-pill {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--glass-field); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
       border: 1px solid var(--border); box-shadow: var(--glass-highlight), 0 3px 12px rgba(17, 21, 34, 0.06);
-      padding: 8px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: var(--text); cursor: pointer; white-space: nowrap;
+      padding: var(--s2) var(--s3); border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; color: var(--text); cursor: pointer; white-space: nowrap;
     }
     .toggle-pill.active { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
     .filter-chip {
       display: inline-flex; align-items: center; gap: 8px;
       background: var(--teal-soft); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
       border: 1px solid var(--teal); box-shadow: var(--glass-highlight), 0 3px 12px rgba(17, 21, 34, 0.06);
-      color: var(--teal); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      color: var(--teal); padding: var(--s2) var(--s3); border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; cursor: pointer;
     }
 
     /* Grouped Lists */
     .list-group { background: var(--surface-solid); border-radius: var(--radius-lg); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow); }
-    .list-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--border); gap: 12px; }
+    .list-row { display: flex; align-items: center; justify-content: space-between; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--border); gap: var(--s2); }
     .list-row.clickable { cursor: pointer; }
     .list-row.clickable:active { background: var(--surface-subtle); }
     .list-row:last-child { border-bottom: none; }
     .row-main { flex: 1; min-width: 0; }
-    .row-title { font-weight: 600; font-size: 0.94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 8px; }
-    .row-sub { font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px; word-break: break-word; }
-    .row-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .row-title { font-weight: 600; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: var(--s2); }
+    .row-sub { font-size: var(--fs-xs); color: var(--text-secondary); margin-top: var(--s1); word-break: break-word; }
+    .row-right { display: flex; align-items: center; gap: var(--s2); flex-shrink: 0; }
     .cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
-    .ios-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; color: #FFFFFF; cursor: pointer; flex-shrink: 0; }
+    .ios-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: var(--fs-sm); color: #FFFFFF; cursor: pointer; flex-shrink: 0; }
     .ios-check.checked { background: var(--teal); border-color: var(--teal); color: var(--accent-text); }
 
-    /* Forms & Buttons (iOS-26 Glas auf einzelnen Feldern) */
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; margin-bottom: 12px; }
+    /* Forms & Buttons (Layered Glass: getönte Basis + helle Deckschicht + Kante) */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: var(--s2); margin-bottom: var(--s2); }
     @media (max-width: 480px) { .form-grid { grid-template-columns: 1fr; } }
-    label.field-label { display: block; font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+    label.field-label { display: block; font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.02em; color: var(--text-secondary); margin-bottom: var(--s2); }
     input, select, textarea {
       width: 100%;
-      background: var(--glass-field);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      background:
+        linear-gradient(180deg, var(--glass-top) 0%, var(--glass-bottom) 100%),
+        var(--glass-field);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
       border: 1px solid var(--border);
-      box-shadow: var(--glass-highlight), 0 2px 10px rgba(17, 21, 34, 0.05);
-      color: var(--text); padding: 11px 12px; border-radius: var(--radius-sm); font-size: 0.94rem; font-family: inherit;
+      box-shadow: var(--glass-rim), 0 4px 14px rgba(10, 18, 38, 0.08);
+      color: var(--text); padding: var(--s2) var(--s3); border-radius: var(--radius-sm);
+      font-size: var(--fs-md); line-height: var(--lh); font-family: inherit;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     input:not([type=range]):not([type=color]):not([type=file]), select, textarea {
-      font-size: 16px; -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%;
+      font-size: var(--fs-md); -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; min-height: 48px;
+    }
+    html.dark input, html.dark select, html.dark textarea {
+      box-shadow: var(--glass-rim), inset 0 8px 20px rgba(255, 255, 255, 0.04), 0 4px 18px rgba(0, 0, 0, 0.35);
     }
     input[type=date] { display: block; min-height: 46px; text-align: left; }
     input[type=date]::-webkit-date-and-time-value { text-align: left; }
@@ -315,14 +355,14 @@
       padding-right: 34px; text-overflow: ellipsis; background-repeat: no-repeat; background-position: right 12px center;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2398A9C4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--teal); }
-    textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--teal); box-shadow: var(--glass-rim), 0 0 0 3px var(--teal-soft), 0 4px 16px rgba(10, 18, 38, 0.1); }
+    textarea { min-height: 112px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fs-xs); }
 
-    .btn { background: var(--teal); color: var(--accent-text); border: none; padding: 12px 18px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.94rem; cursor: pointer; width: 100%; }
+    .btn { background: var(--teal); color: var(--accent-text); border: none; padding: var(--s2) var(--s3); min-height: 48px; border-radius: var(--radius-sm); font-weight: 600; font-size: var(--fs-md); cursor: pointer; width: 100%; }
     .btn-secondary { background: var(--surface-subtle); color: var(--text); border: 1px solid var(--border); }
     .btn-danger { background: rgba(201, 74, 90, 0.16); color: var(--red); border: 1px solid rgba(201, 74, 90, 0.3); }
-    .btn-sm { width: auto; padding: 6px 12px; font-size: 0.78rem; border-radius: 999px; }
-    .btn-del { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-subtle); color: var(--text-secondary); border: none; font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-sm { width: auto; padding: var(--s2) var(--s3); font-size: var(--fs-xs); border-radius: 999px; }
+    .btn-del { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-subtle); color: var(--text-secondary); border: none; font-size: var(--fs-md); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 
     input[type="range"] { -webkit-appearance: none; padding: 0; height: 6px; border-radius: 999px; background: var(--surface-subtle); border: none; box-shadow: none; backdrop-filter: none; }
     input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--teal); cursor: pointer; box-shadow: 0 2px 6px rgba(17, 21, 34, 0.35); }
@@ -331,7 +371,7 @@
 
     .segmented { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface-subtle); padding: 3px; border-radius: 12px; gap: 3px; }
     .segmented.two-col { grid-template-columns: repeat(2, 1fr); }
-    .seg-btn { background: transparent; border: none; color: var(--text-secondary); font-weight: 600; font-size: 0.8rem; padding: 7px 6px; border-radius: 9px; cursor: pointer; }
+    .seg-btn { background: transparent; border: none; color: var(--text-secondary); font-weight: 600; font-size: var(--fs-sm); padding: 7px 6px; border-radius: 9px; cursor: pointer; }
     .seg-btn.active {
       background: var(--glass-field); backdrop-filter: blur(16px) saturate(155%); -webkit-backdrop-filter: blur(16px) saturate(155%);
       color: var(--text); box-shadow: var(--glass-highlight), 0 1px 6px rgba(17, 21, 34, 0.14);
@@ -341,17 +381,17 @@
     .bar-row { margin-bottom: 12px; cursor: pointer; padding: 4px 6px; border-radius: 10px; transition: background 0.15s; }
     .bar-row:active { background: var(--surface-subtle); }
     .bar-row:last-child { margin-bottom: 0; }
-    .bar-meta { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 5px; font-weight: 500; align-items: center; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: var(--fs-sm); margin-bottom: 5px; font-weight: 500; align-items: center; }
     .bar-track { height: 9px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
     .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
     .donut-legend { width: 100%; display: flex; flex-direction: column; gap: 6px; }
-    .donut-legend-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.84rem; gap: 10px; cursor: pointer; padding: 6px 8px; border-radius: 10px; }
+    .donut-legend-row { display: flex; align-items: center; justify-content: space-between; font-size: var(--fs-sm); gap: var(--s2); cursor: pointer; padding: 6px 8px; border-radius: 10px; }
     .donut-legend-row:active { background: var(--surface-subtle); }
     .donut-legend-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .donut-legend-left span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .trend-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .trend-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; }
     .trend-badge.up { background: rgba(201, 74, 90, 0.16); color: var(--red); }
     .trend-badge.down { background: rgba(46, 155, 113, 0.16); color: var(--green-up); }
     .trend-badge.flat { background: var(--surface-subtle); color: var(--text-secondary); }
@@ -366,13 +406,22 @@
     .palette-btn {
       background: var(--glass-field); backdrop-filter: blur(16px) saturate(155%); -webkit-backdrop-filter: blur(16px) saturate(155%);
       border: 2px solid transparent; border-radius: 14px;
-      padding: 10px 6px; cursor: pointer; color: var(--text); font-size: 0.76rem; font-weight: 600;
+      padding: 10px 6px; cursor: pointer; color: var(--text); font-size: var(--fs-xs); font-weight: 600;
       display: flex; flex-direction: column; align-items: center; gap: 6px;
       box-shadow: var(--glass-highlight);
     }
     .palette-btn.active { border-color: var(--teal); background: var(--teal-soft); }
     .swatch-strip { display: flex; gap: 3px; }
     .swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.4); }
+
+    /* Einheitliches Layered-Glass für Pills, Felder und Flächen */
+    .acc-iban-btn, .toggle-pill, .filter-chip, .seg-btn.active, .stock-chart-box, .palette-btn {
+      background: linear-gradient(180deg, var(--glass-top) 0%, var(--glass-bottom) 100%), var(--glass-field);
+      box-shadow: var(--glass-rim), 0 3px 12px rgba(10, 18, 38, 0.08);
+    }
+    .toggle-pill.active { background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom)), var(--teal-soft); }
+    .filter-chip { background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom)), var(--teal-soft); }
+    .palette-btn.active { background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom)), var(--teal-soft); }
 
     /* Tabbar */
     .tabbar {
@@ -382,7 +431,7 @@
       display: flex; justify-content: space-around;
       padding: 6px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 80;
     }
-    .tab-btn { flex: 1; position: relative; background: none; border: none; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.68rem; font-weight: 600; cursor: pointer; padding: 2px 4px; font-family: inherit; }
+    .tab-btn { flex: 1; position: relative; background: none; border: none; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: var(--fs-xs); font-weight: 600; cursor: pointer; padding: 2px 4px; font-family: inherit; }
     .tab-ico { width: 60px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; transition: background 0.2s ease; }
     .tab-ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .tab-btn.active { color: var(--teal); font-weight: 700; }
@@ -396,7 +445,7 @@
       position: fixed; right: 18px; bottom: calc(76px + env(safe-area-inset-bottom));
       width: 56px; height: 56px; border-radius: 50%; border: none;
       background: var(--teal); color: var(--accent-text);
-      font-size: 2rem; font-weight: 300; line-height: 1; display: none;
+      font-size: var(--fs-2xl); font-weight: 300; line-height: 1; display: none;
       align-items: center; justify-content: center; cursor: pointer; z-index: 79;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
     }
@@ -409,7 +458,7 @@
       position: fixed; left: 0; right: 0; bottom: 0; max-height: 88vh; max-height: 88dvh;
       overscroll-behavior: contain; overflow-y: auto;
       background: var(--surface-solid);
-      border-radius: 26px 26px 0 0; padding: 10px 20px calc(28px + env(safe-area-inset-bottom));
+      border-radius: 26px 26px 0 0; padding: var(--s2) var(--s3) calc(var(--s5) + env(safe-area-inset-bottom));
       transform: translateY(105%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 130; border-top: 1px solid var(--border);
     }
@@ -417,12 +466,12 @@
     .sheet.dragging { transition: none; }
     .sheet-handle-area { padding: 4px 0 14px; cursor: grab; touch-action: none; }
     .sheet-handle { width: 40px; height: 5px; border-radius: 999px; background: var(--text-secondary); opacity: 0.35; margin: 0 auto; }
-    .sheet-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .sheet-title { font-size: var(--fs-lg); font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
 
-    .cat-color-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+    .cat-color-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: var(--s2); }
     .cat-color-row:last-child { border-bottom: none; }
     .color-picker { width: 34px; height: 28px; padding: 0; border: none; border-radius: 6px; background: none; cursor: pointer; box-shadow: none; backdrop-filter: none; }
-    .empty { padding: 26px 14px; text-align: center; color: var(--text-secondary); font-size: 0.9rem; }
+    .empty { padding: 26px 14px; text-align: center; color: var(--text-secondary); font-size: var(--fs-sm); }
       /* === Konten verschieben === */
     .acc-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
     .acc-card.dragging { position: relative; z-index: 50; opacity: 0.95; border-color: var(--teal); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3); pointer-events: none; transition: none; }
@@ -437,6 +486,7 @@
   </style>
 </head>
 <body>
+
 
   <!-- === LOGIN-BILDSCHIRM === -->
   <div class="auth-screen" id="authScreen">
@@ -470,7 +520,7 @@
   <div class="fab-backdrop" id="fabBackdrop" onclick="closeFab()"></div>
 
   <!-- === HAUPT-APP === -->
-  <div class="app-shell hidden" id="appShell">
+  <div class="app-shell" id="appShell">
     <header class="topbar">
       <div>
         <div class="page-title" id="pageTitle">Home</div>
@@ -480,10 +530,10 @@
       <div class="fab-menu">
         <button class="fab-main" id="fabMain" type="button" onclick="toggleFab()" aria-label="Menü">⋯</button>
         <div class="fab-actions" id="fabActions">
-          <button class="fab-item" type="button" aria-label="CSV / PDF Import" title="CSV / PDF Import" onclick="openSheet('sheetImport')">
+          <button class="fab-item" type="button" aria-label="CSV / PDF Import" title="CSV / PDF Import" onclick="openSheet(\'sheetImport\')">
             <span class="fab-circle">↑</span>
           </button>
-          <button class="fab-item" type="button" aria-label="Einstellungen" title="Einstellungen" onclick="openSheet('sheetSettings')">
+          <button class="fab-item" type="button" aria-label="Einstellungen" title="Einstellungen" onclick="openSheet(\'sheetSettings\')">
             <span class="fab-circle dark-btn">⚙</span>
           </button>
         </div>
@@ -525,11 +575,11 @@
       <div class="card" id="insBudgetCard">
         <div style="display:flex;justify-content:space-between;align-items:baseline;">
           <div class="hero-label">Monatsbudget (variabel)</div>
-          <div style="font-weight:700;font-size:1.1rem;" id="budgetValLabel">1.500 €</div>
+          <div style="font-weight:700;font-size:var(--fs-lg);" id="budgetValLabel">1.500 €</div>
         </div>
         <input type="range" id="budgetSlider" min="200" max="6000" step="50" value="1500" style="margin-top:12px;" oninput="updateBudget(this.value)" />
         <div class="progress-track"><div class="progress-fill" id="budgetBar" style="width:0%;"></div></div>
-        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-secondary);">
+        <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--text-secondary);">
           <span id="budgetSpentText">0,00 € ausgegeben</span>
           <span id="budgetRemainText">0,00 € übrig</span>
         </div>
@@ -561,9 +611,9 @@
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <div>
             <div class="hero-label">Fixkosten diesen Monat</div>
-            <div style="font-size:1.5rem;font-weight:700;margin-top:2px;" id="fixSummaryVal">0,00 €</div>
+            <div style="font-size:var(--fs-xl);font-weight:700;margin-top:2px;" id="fixSummaryVal">0,00 €</div>
           </div>
-          <button class="btn" style="width:auto;padding:10px 14px;font-size:0.84rem;" type="button" onclick="openFixSheet(null)">+ Neu</button>
+          <button class="btn" style="width:auto;padding:10px 14px;font-size:var(--fs-sm);" type="button" onclick="openFixSheet(null)">+ Neu</button>
         </div>
       </div>
 
@@ -627,14 +677,14 @@
     <div class="card" style="padding:12px 14px;margin-bottom:14px;">
       <div class="row-title" id="txEditDesc" style="margin-bottom:6px;"></div>
       <div class="row-sub" id="txEditMeta"></div>
-      <div style="margin-top:8px;font-size:1.25rem;font-weight:700;" id="txEditAmount"></div>
+      <div style="margin-top:8px;font-size:var(--fs-xl);font-weight:700;" id="txEditAmount"></div>
     </div>
     <label class="field-label" for="txEditCat">Kategorie</label>
     <select id="txEditCat" onchange="if(this.value==='Umbuchung') document.getElementById('txEditNeutral').checked=true;" style="margin-bottom:14px;"></select>
-    <label style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:0.92rem;cursor:pointer;margin-bottom:6px;">
+    <label style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:var(--fs-sm);cursor:pointer;margin-bottom:6px;">
       <input type="checkbox" id="txEditNeutral" style="width:20px;height:20px;accent-color:var(--teal);" /> Gewinnneutral (Umbuchung)
     </label>
-    <div style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:16px;">
+    <div style="font-size:var(--fs-xs);color:var(--text-secondary);margin-bottom:16px;">
       Gewinnneutral zählt nicht in Einnahmen, Ausgaben oder Budget – ideal für Umbuchungen zwischen eigenen Konten und Spaces.
     </div>
     <div style="display:flex;gap:8px;">
@@ -653,13 +703,13 @@
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;">
       <div>
         <div class="hero-label" id="cdPeriodLabel">Zeitraum</div>
-        <div style="font-size:1.95rem;font-weight:700;letter-spacing:-0.03em;margin-top:2px;" id="cdTotalVal">0,00 €</div>
+        <div style="font-size:var(--fs-2xl);font-weight:700;letter-spacing:-0.03em;margin-top:2px;" id="cdTotalVal">0,00 €</div>
       </div>
       <div id="cdTrendBadge" class="trend-badge flat">0 %</div>
     </div>
     <div class="stock-chart-box">
       <svg id="cdStockSvg" viewBox="0 0 320 130" width="100%" height="130"></svg>
-      <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-secondary);margin-top:6px;" id="cdStockAxis"></div>
+      <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--text-secondary);margin-top:6px;" id="cdStockAxis"></div>
     </div>
     <div class="section-label" style="margin-top:0;">Enthaltene Kosten</div>
     <div class="list-group" id="cdTxList"></div>
@@ -716,14 +766,14 @@
   <div class="sheet" id="sheetImport">
     <div class="sheet-handle-area" data-sheet="sheetImport"><div class="sheet-handle"></div></div>
     <div class="sheet-title"><span>CSV / PDF Import</span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
-    <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:14px;">
+    <p style="font-size:var(--fs-sm);color:var(--text-secondary);margin-bottom:14px;">
       1. Zielkonto wählen · 2. Eine oder mehrere Dateien auswählen (CSV, TXT, MT940, PDF) · 3. Auf <strong>Fertig &amp; importieren</strong> klicken.
     </p>
     <div class="form-grid">
       <div><label class="field-label">Zielkonto</label><select id="impAccount" onchange="recheckPendingImport()"></select></div>
       <div><label class="field-label">Datei(en) auswählen</label><input type="file" id="impFile" accept=".csv,.txt,.sta,.mt940,.pdf" multiple onchange="handleUniversalImport(this)" /></div>
     </div>
-    <div id="impPreview" style="margin-top:12px;font-size:0.86rem;color:var(--text-secondary);line-height:1.5;"></div>
+    <div id="impPreview" style="margin-top:12px;font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.5;"></div>
     <button class="btn" id="impConfirmBtn" type="button" style="margin-top:14px;display:none;" onclick="confirmPendingImport()">Fertig &amp; importieren</button>
   </div>
 
@@ -776,7 +826,7 @@
       <textarea id="ownIbansInput" placeholder="DE89 3704 0044 0532 0130 00&#10;DE12 5001 0517 ..." onchange="saveOwnIbans(this.value)"></textarea>
       <label class="field-label" style="margin-top:12px;">Eigene Namen &amp; N26-Spaces (komma- oder zeilengetrennt)</label>
       <textarea id="ownNamesInput" placeholder="Hauptkonto, Tagesgeldkonto, Berkan Güler" onchange="saveOwnNames(this.value)"></textarea>
-      <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:6px;">
+      <div style="font-size:var(--fs-xs);color:var(--text-secondary);margin-top:6px;">
         Konto-IBANs und Kontonamen von der Home-Fläche zählen automatisch mit. Namen ohne IBAN (z. B. N26 Spaces) erkennt die App so als Umbuchung.
       </div>
     </div>
@@ -796,7 +846,7 @@
 
     <div class="section-label">Konto &amp; Firebase</div>
     <div class="card" style="padding:14px;">
-      <div style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:10px;">
+      <div style="font-size:var(--fs-sm);color:var(--text-secondary);margin-bottom:10px;">
         Angemeldet als: <strong id="currentUserEmail" style="color:var(--text);">–</strong>
       </div>
       <button class="btn btn-danger" type="button" style="margin-bottom:14px;" onclick="logoutUser()">Abmelden</button>
@@ -806,7 +856,7 @@
         <button class="btn" type="button" onclick="connectFirebaseFromInput()">Speichern &amp; verbinden</button>
         <button class="btn btn-secondary" type="button" onclick="disconnectFirebase()">Trennen</button>
       </div>
-      <div id="fbMsg" style="margin-top:8px;font-size:0.82rem;color:var(--text-secondary);"></div>
+      <div id="fbMsg" style="margin-top:8px;font-size:var(--fs-sm);color:var(--text-secondary);"></div>
     </div>
 
     <div class="section-label">Offline-Backup</div>
@@ -852,7 +902,7 @@
         <div><label class="field-label">Kategorie</label><select id="ruleCat"></select></div>
       </div>
       <button class="btn" type="button" onclick="addRule()">Regel speichern &amp; anwenden</button>
-      <div id="ruleMsg" style="font-size:0.8rem;color:var(--text-secondary);margin-top:6px;"></div>
+      <div id="ruleMsg" style="font-size:var(--fs-xs);color:var(--text-secondary);margin-top:6px;"></div>
       <div class="section-label" style="margin:14px 0 6px;">Häufig in „Sonstiges“ (tippen zum Übernehmen)</div>
       <div id="ruleSuggest"></div>
       <div class="section-label" style="margin:14px 0 6px;">Deine Regeln</div>
@@ -863,7 +913,7 @@
   <div class="sheet" id="sheetCatBookings">
     <div class="sheet-handle-area" data-sheet="sheetCatBookings"><div class="sheet-handle"></div></div>
     <div class="sheet-title"><span><button class="btn-del" type="button" aria-label="Zurück" onclick="openSheet('sheetSettings')">‹</button> <span id="cbTitle">Kategorie</span></span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
-    <div id="cbSummary" style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:10px;"></div>
+    <div id="cbSummary" style="font-size:var(--fs-sm);color:var(--text-secondary);margin-bottom:10px;"></div>
     <div class="list-group" id="cbList"></div>
     <button class="btn btn-danger" id="cbDeleteAll" type="button" style="margin-top:14px;" onclick="deleteAllInCategory()">Alle Buchungen dieser Kategorie löschen</button>
   </div>
@@ -902,7 +952,7 @@
       rules: []
     };
 
-    let state = loadState();
+    let state = loadState(loadLocal());
     let fbDb = null, fbDocRef = null, fbUnsub = null, fbFsMod = null;
     let fbAuth = null, fbAuthMod = null;
 
@@ -916,12 +966,6 @@
 
     function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
     function loadState(parsed) {
-      if (!parsed) {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) parsed = JSON.parse(raw);
-        } catch (e) {}
-      }
       if (!parsed) return cloneDefault();
       return Object.assign(cloneDefault(), parsed, {
         ownIbans: Array.isArray(parsed.ownIbans) ? parsed.ownIbans : [],
@@ -930,11 +974,10 @@
       });
     }
 
-    function saveLocal() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+    function loadLocal() {
+      try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
     }
+    function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
     function setStatus(online, text) {
       document.getElementById('statusDot').className = online ? 'dot online' : 'dot';
       document.getElementById('statusText').textContent = text;
@@ -1320,11 +1363,7 @@
     async function logoutUser() {
       if (fbUnsub) { fbUnsub(); fbUnsub = null; }
       if (fbAuth && fbAuthMod) await fbAuthMod.signOut(fbAuth);
-      closeAllSheets();
-      state = loadState();
-      document.getElementById('authScreen').classList.remove('hidden');
-      document.getElementById('appShell').classList.add('hidden');
-      setStatus(false, 'Abgemeldet');
+      closeAllSheets(); document.getElementById('authScreen').classList.remove('hidden'); setStatus(false, 'Abgemeldet');
     }
 
     /* === NAVIGATION MIT WISCH-ANIMATION & SHEETS === */
@@ -1429,20 +1468,20 @@
                 ${bankIconHtml(a.id, true)}
                 <input type="text" maxlength="4" value="${(a.iconLabel || '').replace(/"/g, '&quot;')}" placeholder="Kürzel"
                   onchange="updateAccountMeta('${a.id}', 'iconLabel', this.value)"
-                  style="width:68px;padding:8px 8px;font-size:0.82rem;font-weight:700;text-transform:uppercase;" />
+                  style="width:68px;padding:8px 8px;font-size:var(--fs-sm);font-weight:700;text-transform:uppercase;" />
                 <input type="text" value="${(a.name || '').replace(/"/g, '&quot;')}" placeholder="Kontoname"
                   onchange="updateAccountMeta('${a.id}', 'name', this.value)"
-                  style="padding:8px 10px;font-size:0.88rem;font-weight:600;flex:1;" />
+                  style="padding:var(--s2) var(--s2);font-size:var(--fs-sm);font-weight:600;flex:1;" />
                 <input type="color" class="color-picker" value="${a.iconBg || '#536684'}"
                   title="Bank-Farbe ändern"
                   onchange="updateAccountMeta('${a.id}', 'iconBg', this.value)" />
               </div>
               <input type="text" value="${(a.role || '').replace(/"/g, '&quot;')}" placeholder="Nutzung (z. B. Hauptkonto, Tagesgeld, Rücklagen)"
                 onchange="updateAccountMeta('${a.id}', 'role', this.value)"
-                style="padding:8px 10px;font-size:0.84rem;" />
+                style="padding:var(--s2) var(--s2);font-size:var(--fs-sm);" />
               <input type="text" value="${(a.iban || '').replace(/"/g, '&quot;')}" placeholder="IBAN (optional)"
                 onchange="updateAccountMeta('${a.id}', 'iban', this.value)"
-                style="padding:8px 10px;font-size:0.82rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;" />
+                style="padding:var(--s2) var(--s2);font-size:var(--fs-sm);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;" />
             </div>
           `).join('')
           : '<div class="empty" style="padding:10px;">Noch keine Konten angelegt.</div>';
@@ -1456,7 +1495,7 @@
           <div class="cat-color-row">
             <div style="display:flex;align-items:center;gap:10px;">
               ${bankIconHtml(a.id, true)}
-              <div><div style="font-weight:600;font-size:0.9rem;">${esc(a.name)}</div><div style="font-size:0.75rem;color:var(--text-secondary);">${fmt(balances[a.id])}</div></div>
+              <div><div style="font-weight:600;font-size:var(--fs-sm);">${esc(a.name)}</div><div style="font-size:var(--fs-xs);color:var(--text-secondary);">${fmt(balances[a.id])}</div></div>
             </div>
             <button class="btn btn-secondary btn-sm" type="button" onclick="restoreAccount('${a.id}')">Wiederherstellen</button>
           </div>
@@ -1532,7 +1571,7 @@
 
       document.getElementById('catColorList').innerHTML = state.categories.map((c, idx) => `
         <div class="cat-color-row">
-          <span style="font-weight:600;font-size:0.9rem;flex:1;cursor:pointer;" onclick="openCategoryBookings('${jsq(c)}')">${esc(c)} ›</span>
+          <span style="font-weight:600;font-size:var(--fs-sm);flex:1;cursor:pointer;" onclick="openCategoryBookings('${jsq(c)}')">${esc(c)} ›</span>
           <div style="display:flex;align-items:center;gap:8px;">
             <input type="color" class="color-picker" value="${getCatColor(c)}" onchange="setCategoryColor('${jsq(c)}', this.value)" />
             <button class="btn-del" type="button" onclick="deleteCat(${idx})">×</button>
@@ -1970,9 +2009,7 @@
       const r = new FileReader();
       r.onload = () => {
         try {
-          const parsed = JSON.parse(r.result);
-          const data = (parsed && parsed.v === 1 && parsed.data) ? parsed.data : parsed;
-          state = loadState(data);
+          state = loadState(JSON.parse(r.result));
           saveAll(); renderAll(); closeAllSheets();
         } catch (e) { alert('Backup konnte nicht gelesen werden.'); }
       };
@@ -2007,7 +2044,7 @@
       });
       const top = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 12);
       document.getElementById('ruleSuggest').innerHTML = top.length ? top.map(([k, n]) => `<button class="toggle-pill" type="button" style="margin:0 6px 6px 0;" onclick="useRuleText('${jsq(k)}')">${esc(k)} · ${n}×</button>`).join('') : '<div class="empty" style="padding:8px;">Nichts Offenes in „Sonstiges“.</div>';
-      document.getElementById('ruleList').innerHTML = (state.rules || []).length ? state.rules.map((r, i) => `<div class="cat-color-row"><span style="font-size:0.88rem;">„${esc(r.text)}“ → <strong>${esc(r.cat)}</strong></span><button class="btn-del" type="button" onclick="deleteRule(${i})">×</button></div>`).join('') : '<div class="empty" style="padding:8px;">Noch keine Regeln.</div>';
+      document.getElementById('ruleList').innerHTML = (state.rules || []).length ? state.rules.map((r, i) => `<div class="cat-color-row"><span style="font-size:var(--fs-sm);">„${esc(r.text)}“ → <strong>${esc(r.cat)}</strong></span><button class="btn-del" type="button" onclick="deleteRule(${i})">×</button></div>`).join('') : '<div class="empty" style="padding:8px;">Noch keine Regeln.</div>';
     }
     function importSummaryHtml(list) {
       const inc = list.filter(t => t.amount > 0).reduce((s, t) => s + t.amount, 0), out = list.filter(t => t.amount < 0).reduce((s, t) => s + t.amount, 0);
@@ -2096,13 +2133,14 @@
       const sum = hits.filter(t => !t.isTransfer).reduce((s, t) => s + Number(t.amount || 0), 0), g = {};
       hits.forEach(t => { const k = String(t.desc || '').toLowerCase().replace(/[^a-zäöüß0-9 ]+/g, ' ').trim().split(/\s+/).slice(0, 3).join(' '); if (k) g[k] = (g[k] || 0) + 1; });
       const chips = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `<button class="toggle-pill" type="button" onclick="setTxSearch('${jsq(k)}')">${esc(k)} · ${n}×</button>`).join('');
-      el.innerHTML = `<div class="card" style="padding:12px 14px;margin:0;"><div style="font-size:0.84rem;"><strong>${hits.length}</strong> Buchungen mit „${esc(q)}“ · Summe <strong>${fmt(sum)}</strong></div>${chips ? `<div class="filter-row" style="margin-top:8px;">${chips}</div>` : ''}</div>`;
+      el.innerHTML = `<div class="card" style="padding:var(--s3);margin:0;"><div style="font-size:var(--fs-sm);"><strong>${hits.length}</strong> Buchungen mit „${esc(q)}“ · Summe <strong>${fmt(sum)}</strong></div>${chips ? `<div class="filter-row" style="margin-top:8px;">${chips}</div>` : ''}</div>`;
     }
     function setTxSearch(k) { document.getElementById('txSearch').value = k; renderAll(); }
 
     /* === INIT === */
     document.getElementById('txDate').value = today;
     applyPalette(localStorage.getItem(PALETTE_KEY) || 'slate');
+    renderAll();
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAI4UK-SVWCEYouPiQBCQqnXT-gZUUFhng",
@@ -2113,17 +2151,12 @@
       messagingSenderId: "921713891988",
       appId: "1:921713891988:web:f9944456bf754fa6fff281"
     };
-    function startApp() {
-      document.getElementById('appShell').classList.remove('hidden');
-      renderAll();
-      const savedCfg = localStorage.getItem(FB_CONFIG_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG);
-      if (savedCfg) {
-        document.getElementById('firebaseConfigInput').value = savedCfg;
-        document.getElementById('authFbCfgInput').value = savedCfg;
-        try { initFirebase(JSON.parse(savedCfg)); } catch (e) {}
-      } else { document.getElementById('authCfgBox').classList.add('open'); }
-    }
-    startApp();
+    const savedCfg = localStorage.getItem(FB_CONFIG_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG);
+    if (savedCfg) {
+      document.getElementById('firebaseConfigInput').value = savedCfg;
+      document.getElementById('authFbCfgInput').value = savedCfg;
+      try { initFirebase(JSON.parse(savedCfg)); } catch (e) {}
+    } else { document.getElementById('authCfgBox').classList.add('open'); }
   </script>
 </body>
 </html>
