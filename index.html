@@ -13,13 +13,13 @@
     :root {
       --bg: #CFD9EA;
       --surface: #FFFFFF;
-      --surface-solid: #FFFFFF;
+      --surface-solid: rgba(255, 255, 255, 0.84);
       --surface-elevated: #EEF2F9;
       --surface-subtle: #E1E8F4;
-      --glass-field: rgba(255, 255, 255, 0.68);
+      --glass-field: rgba(198, 214, 236, 0.58);
       --nav-bg: rgba(255, 255, 255, 0.9);
-      --border: rgba(17, 26, 48, 0.22);
-      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      --border: rgba(17, 26, 48, 0.26);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 2px rgba(17, 26, 48, 0.12);
       --text: #0A1020;
       --text-secondary: rgba(26, 40, 68, 0.82);
       --teal: #1B315A;
@@ -37,11 +37,11 @@
       --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 20px; --fs-xl: 24px; --fs-2xl: 32px; --fs-hero: 40px;
       --lh-tight: 1.2; --lh: 1.5;
       /* layered glass + ambient */
-      --glass-top: rgba(255, 255, 255, 0.62);
-      --glass-bottom: rgba(255, 255, 255, 0.28);
-      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(17, 26, 48, 0.08);
-      --ambient-a: rgba(27, 49, 90, 0.06);
-      --ambient-b: rgba(11, 130, 89, 0.05);
+      --glass-top: rgba(255, 255, 255, 0.88);
+      --glass-bottom: rgba(198, 214, 236, 0.36);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -2px 4px rgba(17, 26, 48, 0.14), 0 1px 0 rgba(255, 255, 255, 0.9);
+      --ambient-a: rgba(27, 49, 90, 0.12);
+      --ambient-b: rgba(11, 130, 89, 0.09);
       --ambient-c: rgba(255, 255, 255, 0.25);
       --radius-lg: 24px;
       --radius-md: 16px;
@@ -121,6 +121,28 @@
       --accent-text: #001024;
     }
 
+    /* Zusatz-Farbkombinationen: 2 Töne, flach ohne Glas, Akzent bleibt */
+    html[data-palette="mint"] {
+      --bg: #0B1426; --surface: #16233C; --surface-solid: #16233C; --surface-elevated: #203255; --surface-subtle: #101B30;
+      --nav-bg: #16233C; --border: rgba(238, 242, 246, 0.22);
+      --text: #EEF2F6; --text-secondary: rgba(238, 242, 246, 0.74);
+      --teal: #6FA0FF; --teal-soft: rgba(111, 160, 255, 0.28); --accent-text: #071226;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+    }
+    html[data-palette="ember"] {
+      --bg: #17181B; --surface: #232529; --surface-solid: #232529; --surface-elevated: #2E3137; --surface-subtle: #1C1D21;
+      --nav-bg: #232529; --border: rgba(236, 232, 225, 0.22);
+      --text: #ECE8E1; --text-secondary: rgba(236, 232, 225, 0.74);
+      --teal: #6FA0FF; --teal-soft: rgba(111, 160, 255, 0.28); --accent-text: #071226;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+    }
+    html[data-palette="violet"] {
+      --bg: #2A1E3B; --surface: #382A4E; --surface-solid: #382A4E; --surface-elevated: #473760; --surface-subtle: #302341;
+      --nav-bg: #382A4E; --border: rgba(230, 225, 242, 0.22);
+      --text: #E6E1F2; --text-secondary: rgba(230, 225, 242, 0.74);
+      --teal: #6FA0FF; --teal-soft: rgba(111, 160, 255, 0.28); --accent-text: #071226;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html { -webkit-text-size-adjust: 100%; }
 
@@ -135,6 +157,9 @@
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
       background-attachment: fixed;
+      background-image:
+        radial-gradient(65% 42% at 12% -6%, var(--ambient-a), transparent 72%),
+        radial-gradient(55% 38% at 92% 14%, var(--ambient-b), transparent 74%);
       transition: background 0.25s ease, color 0.25s ease;
     }
     html.dark body {
@@ -478,6 +503,22 @@
     .amt-in { color: var(--green); text-shadow: var(--amt-in-glow); }
     .amt-out { color: var(--red); text-shadow: var(--amt-out-glow); }
     .amt-neutral { color: var(--text); }
+
+    /* Zusatz-Farben: Glas komplett aus (muss nach .dark stehen) */
+    html.no-glass body, html.no-glass .card, html.no-glass .sheet,
+    html.no-glass .auth-card, html.no-glass .list-group { background-image: none; }
+    html.no-glass input, html.no-glass select, html.no-glass textarea,
+    html.no-glass .acc-iban-btn, html.no-glass .toggle-pill, html.no-glass .filter-chip,
+    html.no-glass .seg-btn.active, html.no-glass .stock-chart-box, html.no-glass .palette-btn,
+    html.no-glass .tabbar, html.no-glass .fab-backdrop, html.no-glass .sheet-backdrop {
+      background: var(--surface-elevated);
+      -webkit-backdrop-filter: none; backdrop-filter: none;
+      box-shadow: none;
+    }
+    html.no-glass input:focus, html.no-glass select:focus, html.no-glass textarea:focus { box-shadow: 0 0 0 2px var(--teal); }
+    html.no-glass .tabbar, html.no-glass .acc-iban-btn { background: var(--surface-solid); }
+    html.no-glass .fab-backdrop { background: rgba(0, 0, 0, 0.4); }
+    html.no-glass .sheet-backdrop { background: rgba(0, 0, 0, 0.55); }
   </style>
 </head>
 <body>
@@ -814,6 +855,32 @@
         <span>Classic iOS</span>
       </button>
     </div>
+    <div style="font-size:var(--fs-xs);color:var(--text-secondary);margin:-8px 0 var(--s3);">Nochmal antippen setzt die Auswahl zurück.</div>
+
+    <div class="section-label">Zusatz-Farben (ohne Glas, abwählbar)</div>
+    <div class="palette-row">
+      <button class="palette-btn" data-palette="mint" type="button" onclick="setPalette('mint')">
+        <span class="swatch-strip">
+          <span class="swatch" style="background:#0B1426"></span>
+          <span class="swatch" style="background:#EEF2F6"></span>
+        </span>
+        <span>Nacht &amp; Hell</span>
+      </button>
+      <button class="palette-btn" data-palette="ember" type="button" onclick="setPalette('ember')">
+        <span class="swatch-strip">
+          <span class="swatch" style="background:#17181B"></span>
+          <span class="swatch" style="background:#ECE8E1"></span>
+        </span>
+        <span>Graphit &amp; Sand</span>
+      </button>
+      <button class="palette-btn" data-palette="violet" type="button" onclick="setPalette('violet')">
+        <span class="swatch-strip">
+          <span class="swatch" style="background:#2A1E3B"></span>
+          <span class="swatch" style="background:#E6E1F2"></span>
+        </span>
+        <span>Nacht &amp; Flieder</span>
+      </button>
+    </div>
 
     <div class="section-label">Verwaltung</div>
     <button class="btn btn-secondary" type="button" style="text-align:left;margin-bottom:16px;" onclick="openSheet('sheetAccounts')">Konten &amp; Spaces verwalten ›</button>
@@ -1136,19 +1203,29 @@
       const isDark = mode === 'dark' || (mode === 'auto' && prefersDark);
       document.documentElement.classList.toggle('dark', isDark);
       const pal = document.documentElement.getAttribute('data-palette') || 'slate';
-      const metaBg = isDark
+      const extraBg = { mint: '#0B1426', ember: '#17181B', violet: '#2A1E3B' };
+      const metaBg = extraBg[pal] || (isDark
         ? (pal === 'ocean' ? '#051214' : pal === 'classic' ? '#000000' : '#080D19')
-        : (pal === 'ocean' ? '#D6ECEC' : pal === 'classic' ? '#E4EBF5' : '#CFD9EA');
+        : (pal === 'ocean' ? '#D6ECEC' : pal === 'classic' ? '#E4EBF5' : '#CFD9EA'));
       document.getElementById('metaThemeColor').setAttribute('content', metaBg);
       document.querySelectorAll('.seg-btn[data-theme]').forEach(btn => btn.classList.toggle('active', btn.dataset.theme === mode));
     }
     function setTheme(mode) { localStorage.setItem(THEME_KEY, mode); applyTheme(mode); }
+    const GLASS_PALETTES = ['slate', 'ocean', 'classic'];
+    const FLAT_PALETTES = ['mint', 'ember', 'violet'];
     function applyPalette(pal) {
-      document.documentElement.setAttribute('data-palette', pal);
-      document.querySelectorAll('.palette-btn[data-palette]').forEach(btn => btn.classList.toggle('active', btn.dataset.palette === pal));
+      const valid = (GLASS_PALETTES.includes(pal) || FLAT_PALETTES.includes(pal)) ? pal : 'slate';
+      document.documentElement.setAttribute('data-palette', valid);
+      document.documentElement.classList.toggle('no-glass', FLAT_PALETTES.includes(valid));
+      document.querySelectorAll('.palette-btn[data-palette]').forEach(btn => btn.classList.toggle('active', btn.dataset.palette === valid));
       applyTheme(localStorage.getItem(THEME_KEY) || 'auto');
     }
-    function setPalette(pal) { localStorage.setItem(PALETTE_KEY, pal); applyPalette(pal); }
+    function setPalette(pal) {
+      const cur = localStorage.getItem(PALETTE_KEY) || 'slate';
+      const next = (cur === pal) ? 'slate' : pal;
+      localStorage.setItem(PALETTE_KEY, next);
+      applyPalette(next);
+    }
 
     /* === INSIGHTS & KATEGORIE-DRILLDOWN (AKTIEN-CHART) === */
     function setInsightMode(mode) {
