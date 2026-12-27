@@ -438,27 +438,6 @@
 </head>
 <body>
 
-  <!-- === TRESOR-SPERRE (lokale Verschlüsselung) === -->
-  <div class="auth-screen" id="vaultScreen" style="z-index:400">
-    <div class="auth-card">
-      <div class="auth-logo">FC</div>
-      <div class="auth-title" id="vaultTitle">FinanzCockpit</div>
-      <div class="auth-sub" id="vaultSub">Tresor-Passwort eingeben, um deine Daten zu entsperren.</div>
-      <form class="auth-form" onsubmit="event.preventDefault(); unlockVault();">
-        <div>
-          <label class="field-label" for="vaultPass">Tresor-Passwort</label>
-          <input type="password" id="vaultPass" autocomplete="current-password" required />
-        </div>
-        <div id="vaultConfirmWrap" style="display:none;">
-          <label class="field-label" for="vaultConfirm">Passwort wiederholen</label>
-          <input type="password" id="vaultConfirm" autocomplete="new-password" />
-        </div>
-        <div class="auth-error" id="vaultError"></div>
-        <button class="btn" type="submit" id="vaultBtn">Entsperren</button>
-      </form>
-    </div>
-  </div>
-
   <!-- === LOGIN-BILDSCHIRM === -->
   <div class="auth-screen" id="authScreen">
     <div class="auth-card">
@@ -501,10 +480,10 @@
       <div class="fab-menu">
         <button class="fab-main" id="fabMain" type="button" onclick="toggleFab()" aria-label="Menü">⋯</button>
         <div class="fab-actions" id="fabActions">
-          <button class="fab-item" type="button" aria-label="CSV / PDF Import" title="CSV / PDF Import" onclick="openSheet(\'sheetImport\')">
+          <button class="fab-item" type="button" aria-label="CSV / PDF Import" title="CSV / PDF Import" onclick="openSheet('sheetImport')">
             <span class="fab-circle">↑</span>
           </button>
-          <button class="fab-item" type="button" aria-label="Einstellungen" title="Einstellungen" onclick="openSheet(\'sheetSettings\')">
+          <button class="fab-item" type="button" aria-label="Einstellungen" title="Einstellungen" onclick="openSheet('sheetSettings')">
             <span class="fab-circle dark-btn">⚙</span>
           </button>
         </div>
@@ -937,6 +916,12 @@
 
     function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
     function loadState(parsed) {
+      if (!parsed) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) parsed = JSON.parse(raw);
+        } catch (e) {}
+      }
       if (!parsed) return cloneDefault();
       return Object.assign(cloneDefault(), parsed, {
         ownIbans: Array.isArray(parsed.ownIbans) ? parsed.ownIbans : [],
@@ -945,60 +930,10 @@
       });
     }
 
-    /* === LOKALE VERSCHLÜSSELUNG (AES-GCM, Passwort nie gespeichert) === */
-    const VAULT_KEY = 'finanzcockpit_vault_v1', VAULT_SALT_KEY = 'finanzcockpit_vault_salt_v1';
-    const enc = new TextEncoder(), dec = new TextDecoder();
-    const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
-    const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-    let vaultKey = null, saveChain = Promise.resolve();
-
-    async function deriveKey(pass, salt) {
-      const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
-      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, base,
-        { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-    }
-    async function seal(obj, key) {
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)));
-      return { v: 1, iv: b64(iv), data: b64(ct) };
-    }
-    async function open(vault, key) {
-      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(vault.iv) }, key, unb64(vault.data));
-      return JSON.parse(dec.decode(plain));
-    }
     function saveLocal() {
-      if (!vaultKey) return;
-      const snap = JSON.stringify(state), key = vaultKey;
-      saveChain = saveChain.then(async () => {
-        localStorage.setItem(VAULT_KEY, JSON.stringify(await seal(JSON.parse(snap), key)));
-      }).catch(() => {});
-    }
-    async function unlockVault() {
-      const pass = document.getElementById('vaultPass').value;
-      const confirmEl = document.getElementById('vaultConfirm');
-      const err = document.getElementById('vaultError');
-      err.textContent = '';
-      const isNew = !localStorage.getItem(VAULT_KEY);
       try {
-        if (isNew) {
-          if (pass.length < 8) { err.textContent = 'Mindestens 8 Zeichen.'; return; }
-          if (pass !== confirmEl.value) { err.textContent = 'Passwörter stimmen nicht überein.'; return; }
-          const salt = crypto.getRandomValues(new Uint8Array(16));
-          vaultKey = await deriveKey(pass, salt);
-          const old = localStorage.getItem(STORAGE_KEY);
-          if (old) { try { state = loadState(JSON.parse(old)); } catch (e) {} localStorage.removeItem(STORAGE_KEY); }
-          localStorage.setItem(VAULT_SALT_KEY, b64(salt));
-          localStorage.setItem(VAULT_KEY, JSON.stringify(await seal(state, vaultKey)));
-        } else {
-          const salt = unb64(localStorage.getItem(VAULT_SALT_KEY));
-          vaultKey = await deriveKey(pass, salt);
-          state = loadState(await open(JSON.parse(localStorage.getItem(VAULT_KEY)), vaultKey));
-        }
-        document.getElementById('vaultPass').value = ''; confirmEl.value = '';
-        document.getElementById('vaultScreen').classList.add('hidden');
-        document.getElementById('appShell').classList.remove('hidden');
-        startApp();
-      } catch (e) { vaultKey = null; err.textContent = 'Falsches Passwort.'; }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
     function setStatus(online, text) {
       document.getElementById('statusDot').className = online ? 'dot online' : 'dot';
@@ -1386,10 +1321,9 @@
       if (fbUnsub) { fbUnsub(); fbUnsub = null; }
       if (fbAuth && fbAuthMod) await fbAuthMod.signOut(fbAuth);
       closeAllSheets();
-      vaultKey = null; state = loadState();
+      state = loadState();
       document.getElementById('authScreen').classList.remove('hidden');
       document.getElementById('appShell').classList.add('hidden');
-      document.getElementById('vaultScreen').classList.remove('hidden');
       setStatus(false, 'Abgemeldet');
     }
 
@@ -2026,29 +1960,21 @@
     function disconnectFirebase() { if (fbUnsub) fbUnsub(); fbDb = null; fbDocRef = null; localStorage.removeItem(FB_CONFIG_KEY); setStatus(false, 'Lokal'); document.getElementById('fbMsg').textContent = 'Verbindung getrennt.'; }
 
     /* === BACKUP === */
-    async function exportBackup() {
-      if (!vaultKey) return;
-      const vault = await seal(state, vaultKey);
-      vault.salt = localStorage.getItem(VAULT_SALT_KEY);
-      const blob = new Blob([JSON.stringify(vault, null, 2)], { type: 'application/json' });
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = 'finanzcockpit-backup-' + today + '.json'; a.click(); URL.revokeObjectURL(url);
     }
     function importBackup(input) {
       const file = input.files[0]; if (!file) return;
       const r = new FileReader();
-      r.onload = async () => {
+      r.onload = () => {
         try {
           const parsed = JSON.parse(r.result);
-          let data = parsed;
-          if (parsed.v === 1 && parsed.data) {
-            const key = parsed.salt === localStorage.getItem(VAULT_SALT_KEY) ? vaultKey
-              : await deriveKey(prompt('Tresor-Passwort der Sicherung:') || '', unb64(parsed.salt));
-            data = await open(parsed, key);
-          }
+          const data = (parsed && parsed.v === 1 && parsed.data) ? parsed.data : parsed;
           state = loadState(data);
           saveAll(); renderAll(); closeAllSheets();
-        } catch (e) { alert('Backup konnte nicht entsperrt werden.'); }
+        } catch (e) { alert('Backup konnte nicht gelesen werden.'); }
       };
       r.readAsText(file, 'utf-8');
     }
@@ -2177,12 +2103,6 @@
     /* === INIT === */
     document.getElementById('txDate').value = today;
     applyPalette(localStorage.getItem(PALETTE_KEY) || 'slate');
-    if (!localStorage.getItem(VAULT_KEY)) {
-      document.getElementById('vaultTitle').textContent = 'Tresor einrichten';
-      document.getElementById('vaultSub').textContent = 'Setze ein Passwort zum Verschlüsseln deiner Daten auf diesem Gerät.';
-      document.getElementById('vaultConfirmWrap').style.display = 'block';
-      document.getElementById('vaultBtn').textContent = 'Tresor erstellen';
-    }
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAI4UK-SVWCEYouPiQBCQqnXT-gZUUFhng",
@@ -2194,6 +2114,7 @@
       appId: "1:921713891988:web:f9944456bf754fa6fff281"
     };
     function startApp() {
+      document.getElementById('appShell').classList.remove('hidden');
       renderAll();
       const savedCfg = localStorage.getItem(FB_CONFIG_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG);
       if (savedCfg) {
@@ -2202,6 +2123,7 @@
         try { initFirebase(JSON.parse(savedCfg)); } catch (e) {}
       } else { document.getElementById('authCfgBox').classList.add('open'); }
     }
+    startApp();
   </script>
 </body>
 </html>
