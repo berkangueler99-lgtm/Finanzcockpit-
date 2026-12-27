@@ -121,27 +121,30 @@
       --accent-text: #001024;
     }
 
-    /* Zusatz-Farbkombinationen: 2 Töne, flach ohne Glas, Akzent bleibt */
+    /* Zusatz-Farbkombinationen: genau 2 Töne, flach ohne Glas */
     html[data-palette="mint"] {
       --bg: #0B1426; --surface: #16233C; --surface-solid: #16233C; --surface-elevated: #203255; --surface-subtle: #101B30;
-      --nav-bg: #16233C; --border: rgba(238, 242, 246, 0.22);
+      --nav-bg: #16233C; --border: rgba(238, 242, 246, 0.28);
       --text: #EEF2F6; --text-secondary: rgba(238, 242, 246, 0.74);
-      --teal: #6FA0FF; --teal-soft: rgba(111, 160, 255, 0.28); --accent-text: #071226;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+      --teal: #EEF2F6; --teal-soft: rgba(238, 242, 246, 0.22); --accent-text: #0B1426;
+      --red: #FF5B77; --green: #5AF2AE; --green-up: #5AF2AE;
+      --amt-in-glow: 0 0 12px rgba(90, 242, 174, 0.3); --amt-out-glow: 0 0 12px rgba(255, 91, 119, 0.3); --shadow: none;
     }
     html[data-palette="ember"] {
-      --bg: #17181B; --surface: #232529; --surface-solid: #232529; --surface-elevated: #2E3137; --surface-subtle: #1C1D21;
-      --nav-bg: #232529; --border: rgba(236, 232, 225, 0.22);
+      --bg: #17181B; --surface: #242529; --surface-solid: #242529; --surface-elevated: #303136; --surface-subtle: #1D1E21;
+      --nav-bg: #242529; --border: rgba(236, 232, 225, 0.28);
       --text: #ECE8E1; --text-secondary: rgba(236, 232, 225, 0.74);
-      --teal: #6FA0FF; --teal-soft: rgba(111, 160, 255, 0.28); --accent-text: #071226;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+      --teal: #ECE8E1; --teal-soft: rgba(236, 232, 225, 0.22); --accent-text: #17181B;
+      --red: #FF6B5B; --green: #6CE8A8; --green-up: #6CE8A8;
+      --amt-in-glow: 0 0 12px rgba(108, 232, 168, 0.3); --amt-out-glow: 0 0 12px rgba(255, 107, 91, 0.3); --shadow: none;
     }
     html[data-palette="violet"] {
-      --bg: #2A1E3B; --surface: #382A4E; --surface-solid: #382A4E; --surface-elevated: #473760; --surface-subtle: #302341;
-      --nav-bg: #382A4E; --border: rgba(230, 225, 242, 0.22);
+      --bg: #2A1E3B; --surface: #392B4E; --surface-solid: #392B4E; --surface-elevated: #483760; --surface-subtle: #312441;
+      --nav-bg: #392B4E; --border: rgba(230, 225, 242, 0.28);
       --text: #E6E1F2; --text-secondary: rgba(230, 225, 242, 0.74);
-      --teal: #6FA0FF; --teal-soft: rgba(111, 160, 255, 0.28); --accent-text: #071226;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+      --teal: #E6E1F2; --teal-soft: rgba(230, 225, 242, 0.22); --accent-text: #2A1E3B;
+      --red: #FF6B8A; --green: #6CF0B8; --green-up: #6CF0B8;
+      --amt-in-glow: 0 0 12px rgba(108, 240, 184, 0.3); --amt-out-glow: 0 0 12px rgba(255, 107, 138, 0.3); --shadow: none;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html { -webkit-text-size-adjust: 100%; }
@@ -505,20 +508,63 @@
     .amt-neutral { color: var(--text); }
 
     /* Zusatz-Farben: Glas komplett aus (muss nach .dark stehen) */
+    html.no-glass {
+      --glass-field: var(--surface-elevated);
+      --glass-highlight: none; --glass-rim: none;
+      --glass-top: transparent; --glass-bottom: transparent;
+      --nav-bg: var(--surface-solid);
+      --ambient-a: transparent; --ambient-b: transparent; --ambient-c: transparent;
+    }
+    html.no-glass *, html.no-glass *::before, html.no-glass *::after {
+      backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    }
     html.no-glass body, html.no-glass .card, html.no-glass .sheet,
     html.no-glass .auth-card, html.no-glass .list-group { background-image: none; }
     html.no-glass input, html.no-glass select, html.no-glass textarea,
-    html.no-glass .acc-iban-btn, html.no-glass .toggle-pill, html.no-glass .filter-chip,
-    html.no-glass .seg-btn.active, html.no-glass .stock-chart-box, html.no-glass .palette-btn,
-    html.no-glass .tabbar, html.no-glass .fab-backdrop, html.no-glass .sheet-backdrop {
-      background: var(--surface-elevated);
-      -webkit-backdrop-filter: none; backdrop-filter: none;
-      box-shadow: none;
+    html.no-glass .toggle-pill:not(.active), html.no-glass .filter-chip {
+      background: var(--surface-elevated); box-shadow: none;
     }
-    html.no-glass input:focus, html.no-glass select:focus, html.no-glass textarea:focus { box-shadow: 0 0 0 2px var(--teal); }
-    html.no-glass .tabbar, html.no-glass .acc-iban-btn { background: var(--surface-solid); }
+    html.no-glass input:focus, html.no-glass select:focus, html.no-glass textarea:focus {
+      box-shadow: 0 0 0 2px var(--teal);
+    }
     html.no-glass .fab-backdrop { background: rgba(0, 0, 0, 0.4); }
     html.no-glass .sheet-backdrop { background: rgba(0, 0, 0, 0.55); }
+
+    /* Einstellungen: Untermenü-Zeilen */
+    .settings-nav { display:flex; flex-direction:column; gap:var(--s2); }
+    .settings-row {
+      display:flex; align-items:center; gap:var(--s2); width:100%; min-height:48px;
+      padding:var(--s2) var(--s3); border-radius:var(--radius-md); border:1px solid var(--border);
+      background:var(--surface-elevated); color:var(--text); font-size:var(--fs-md);
+      font-weight:600; text-align:left; cursor:pointer;
+    }
+    .settings-row .chev { margin-left:auto; font-size:var(--fs-lg); color:var(--text-secondary); }
+
+    /* Gewinnneutral: Punkt zum An-/Abwählen */
+    .neutral-toggle {
+      display:flex; align-items:center; gap:12px; width:100%; min-height:48px;
+      padding:var(--s2) var(--s3); margin-bottom:6px; border-radius:var(--radius-md);
+      border:1px solid var(--border); background:var(--surface-elevated);
+      color:var(--text); font-size:var(--fs-sm); font-weight:600; text-align:left; cursor:pointer;
+    }
+    .neutral-toggle .neutral-dot {
+      width:22px; height:22px; border-radius:50%; border:2px solid var(--text-secondary);
+      display:inline-flex; align-items:center; justify-content:center; flex:none;
+    }
+    .neutral-toggle.on { border-color:var(--teal); background:var(--teal-soft); }
+    .neutral-toggle.on .neutral-dot { border-color:var(--teal); background:var(--teal); }
+    .neutral-toggle.on .neutral-dot::after { content:''; width:8px; height:8px; border-radius:50%; background:var(--accent-text); }
+
+    /* Fixkosten-Zeitstrahl */
+    .tl-item { display:flex; gap:var(--s3); align-items:flex-start; padding:var(--s2) 0; position:relative; }
+    .tl-item:not(:last-child)::before {
+      content:''; position:absolute; left:69px; top:26px; bottom:-8px; width:2px; background:var(--border);
+    }
+    .tl-date { width:46px; flex:none; padding-top:4px; font-size:var(--fs-xs); font-weight:700; color:var(--text-secondary); }
+    .tl-dot { width:16px; height:16px; margin-top:4px; border-radius:50%; background:var(--teal); border:3px solid var(--surface); flex:none; position:relative; z-index:1; }
+    .tl-item.overdue .tl-dot { background:var(--red); }
+    .tl-main { flex:1; display:flex; justify-content:space-between; gap:var(--s2); align-items:baseline; cursor:pointer; }
+    .tl-main strong { white-space:nowrap; }
   </style>
 </head>
 <body>
@@ -659,6 +705,9 @@
         </div>
       </div>
 
+      <div class="section-label" id="fixTimelineLabel">Zeitstrahl · noch fällig</div>
+      <div class="card" id="fixTimeline" style="margin-bottom:var(--s3);"></div>
+
       <div class="section-label">Checkliste (tippen zum Bearbeiten)</div>
       <div class="list-group" id="fixList"></div>
     </section>
@@ -719,12 +768,12 @@
     <label class="field-label" for="txEditPartner" id="txEditPartnerLabel">Gesendet an</label>
     <input type="text" id="txEditPartner" placeholder="Name, eigenes Konto / Space oder IBAN" style="margin-bottom:var(--s3);" />
     <label class="field-label" for="txEditCat">Kategorie</label>
-    <select id="txEditCat" onchange="if(this.value==='Umbuchung') document.getElementById('txEditNeutral').checked=true;" style="margin-bottom:14px;"></select>
-    <label style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:var(--fs-sm);cursor:pointer;margin-bottom:6px;">
-      <input type="checkbox" id="txEditNeutral" style="width:20px;height:20px;accent-color:var(--teal);" /> Gewinnneutral (Umbuchung)
-    </label>
+    <select id="txEditCat" onchange="if(this.value==='Umbuchung') setTxNeutral(true);" style="margin-bottom:14px;"></select>
+    <button type="button" id="txEditNeutral" class="neutral-toggle" aria-pressed="false" onclick="toggleTxNeutral()">
+      <span class="neutral-dot"></span><span>Gewinnneutral (Umbuchung)</span>
+    </button>
     <div style="font-size:var(--fs-xs);color:var(--text-secondary);margin-bottom:16px;">
-      Gewinnneutral zählt nicht in Einnahmen, Ausgaben oder Budget – ideal für Umbuchungen zwischen eigenen Konten und Spaces.
+      Punkt an = ausgewählt, nochmal tippen = Auswahl weg. Zählt dann nicht in Einnahmen, Ausgaben oder Budget – ideal für Umbuchungen zwischen eigenen Konten und Spaces.
     </div>
     <div style="display:flex;gap:8px;">
       <button class="btn" type="button" style="flex:1;" onclick="saveTxEdit()">Speichern</button>
@@ -821,6 +870,22 @@
     <div class="sheet-handle-area" data-sheet="sheetSettings"><div class="sheet-handle"></div></div>
     <div class="sheet-title"><span>Einstellungen</span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
 
+    <div class="settings-nav" style="margin-top:var(--s2);">
+      <button class="settings-row" type="button" onclick="openSheet('sheetAppearance')">Darstellung &amp; Farben<span class="chev">›</span></button>
+      <button class="settings-row" type="button" onclick="openSheet('sheetAccounts')">Konten &amp; Spaces verwalten<span class="chev">›</span></button>
+      <button class="settings-row" type="button" onclick="openSheet('sheetOwnNames')">Eigene IBANs &amp; Namen<span class="chev">›</span></button>
+      <button class="settings-row" type="button" onclick="openSheet('sheetRules')">Kategorie-Regeln<span class="chev">›</span></button>
+      <button class="settings-row" type="button" onclick="openSheet('sheetCategories')">Kategorien &amp; Farben<span class="chev">›</span></button>
+      <button class="settings-row" type="button" onclick="openSheet('sheetFirebase')">Konto &amp; Firebase<span class="chev">›</span></button>
+      <button class="settings-row" type="button" onclick="openSheet('sheetBackup')">Offline-Backup<span class="chev">›</span></button>
+    </div>
+  </div>
+
+  <!-- SHEET: DARSTELLUNG & FARBEN (Untermenü) -->
+  <div class="sheet" id="sheetAppearance">
+    <div class="sheet-handle-area" data-sheet="sheetAppearance"><div class="sheet-handle"></div></div>
+    <div class="sheet-title"><span><button class="btn-del" type="button" aria-label="Zurück" onclick="openSheet('sheetSettings')">‹</button> Darstellung &amp; Farben</span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
+
     <div class="section-label" style="margin-top:0;">Erscheinungsbild (Hell / Dunkel)</div>
     <div class="segmented" style="margin-bottom:16px;">
       <button class="seg-btn" data-theme="light" type="button" onclick="setTheme('light')">Hell</button>
@@ -828,7 +893,7 @@
       <button class="seg-btn" data-theme="auto" type="button" onclick="setTheme('auto')">System</button>
     </div>
 
-    <div class="section-label" style="margin-top:0;">Farbkombination</div>
+    <div class="section-label" style="margin-top:0;">Farbkombination (mit Glas)</div>
     <div class="palette-row">
       <button class="palette-btn" data-palette="slate" type="button" onclick="setPalette('slate')">
         <span class="swatch-strip">
@@ -881,12 +946,14 @@
         <span>Nacht &amp; Flieder</span>
       </button>
     </div>
+    <div style="font-size:var(--fs-xs);color:var(--text-secondary);margin-top:var(--s2);">Glas, Schatten und Hintergrundlicht sind bei diesen Farben aus. Nochmal antippen setzt zurück.</div>
+  </div>
 
-    <div class="section-label">Verwaltung</div>
-    <button class="btn btn-secondary" type="button" style="text-align:left;margin-bottom:16px;" onclick="openSheet('sheetAccounts')">Konten &amp; Spaces verwalten ›</button>
-
-    <div class="section-label">Eigene IBANs &amp; Namen (Umbuchungen neutral)</div>
-    <div class="card" style="padding:14px;margin-bottom:16px;">
+  <!-- SHEET: EIGENE IBANS & NAMEN (Untermenü) -->
+  <div class="sheet" id="sheetOwnNames">
+    <div class="sheet-handle-area" data-sheet="sheetOwnNames"><div class="sheet-handle"></div></div>
+    <div class="sheet-title"><span><button class="btn-del" type="button" aria-label="Zurück" onclick="openSheet('sheetSettings')">‹</button> Eigene IBANs &amp; Namen</span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
+    <div class="card" style="padding:14px;">
       <label class="field-label">Zusätzliche IBANs (komma- oder zeilengetrennt)</label>
       <textarea id="ownIbansInput" placeholder="DE89 3704 0044 0532 0130 00&#10;DE12 5001 0517 ..." onchange="saveOwnIbans(this.value)"></textarea>
       <label class="field-label" style="margin-top:12px;">Eigene Namen &amp; N26-Spaces (komma- oder zeilengetrennt)</label>
@@ -895,12 +962,13 @@
         Konto-IBANs und Kontonamen von der Home-Fläche zählen automatisch mit. Namen ohne IBAN (z. B. N26 Spaces) erkennt die App so als Umbuchung.
       </div>
     </div>
+  </div>
 
-    <div class="section-label">Kategorie-Regeln</div>
-    <button class="btn btn-secondary" type="button" style="margin-bottom:16px;text-align:left;" onclick="openSheet('sheetRules')">Regeln verwalten ›</button>
-
-    <div class="section-label">Kategorien &amp; Farben</div>
-    <div class="card" style="padding:12px 16px;margin-bottom:16px;">
+  <!-- SHEET: KATEGORIEN & FARBEN (Untermenü) -->
+  <div class="sheet" id="sheetCategories">
+    <div class="sheet-handle-area" data-sheet="sheetCategories"><div class="sheet-handle"></div></div>
+    <div class="sheet-title"><span><button class="btn-del" type="button" aria-label="Zurück" onclick="openSheet('sheetSettings')">‹</button> Kategorien &amp; Farben</span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
+    <div class="card" style="padding:12px 16px;">
       <div style="display:flex;gap:8px;margin-bottom:10px;">
         <input type="text" id="newCatName" placeholder="Neue Kategorie" />
         <input type="color" id="newCatColor" class="color-picker" value="#536684" />
@@ -908,8 +976,12 @@
       </div>
       <div id="catColorList"></div>
     </div>
+  </div>
 
-    <div class="section-label">Konto &amp; Firebase</div>
+  <!-- SHEET: KONTO & FIREBASE (Untermenü) -->
+  <div class="sheet" id="sheetFirebase">
+    <div class="sheet-handle-area" data-sheet="sheetFirebase"><div class="sheet-handle"></div></div>
+    <div class="sheet-title"><span><button class="btn-del" type="button" aria-label="Zurück" onclick="openSheet('sheetSettings')">‹</button> Konto &amp; Firebase</span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
     <div class="card" style="padding:14px;">
       <div style="font-size:var(--fs-sm);color:var(--text-secondary);margin-bottom:10px;">
         Angemeldet als: <strong id="currentUserEmail" style="color:var(--text);">–</strong>
@@ -923,8 +995,12 @@
       </div>
       <div id="fbMsg" style="margin-top:8px;font-size:var(--fs-sm);color:var(--text-secondary);"></div>
     </div>
+  </div>
 
-    <div class="section-label">Offline-Backup</div>
+  <!-- SHEET: OFFLINE-BACKUP (Untermenü) -->
+  <div class="sheet" id="sheetBackup">
+    <div class="sheet-handle-area" data-sheet="sheetBackup"><div class="sheet-handle"></div></div>
+    <div class="sheet-title"><span><button class="btn-del" type="button" aria-label="Zurück" onclick="openSheet('sheetSettings')">‹</button> Offline-Backup</span><button class="btn-del" type="button" onclick="closeAllSheets()">×</button></div>
     <div style="display:flex;gap:8px;">
       <button class="btn btn-secondary" type="button" onclick="exportBackup()">Export (.json)</button>
       <label class="btn btn-secondary" style="text-align:center;cursor:pointer;margin:0;">
@@ -1109,7 +1185,7 @@
         if (hit) name = hit;
         else {
           const m = desc.replace(/^(\d{1,3}\s+)?\d{2}\.\d{2}\.\d{2,4}?\s*/, '').match(/\b[A-ZÄÖÜ][A-Za-zÄÖÜäöüß0-9 .&'-]{2,40}\b/);
-          name = m ? m[1].trim() : '';
+          name = m ? m[0].trim() : '';
         }
       }
       const normIban = normalizeIban(t.iban);
@@ -1499,6 +1575,12 @@
     });
 
     /* === RENDER === */
+    function matchesTx(t, q, accMap) {
+      if (!q) return true;
+      const hay = [t.desc, t.iban, t.category, t.partner, accMap[t.accountId], t.date, fmt(t.amount)]
+        .filter(Boolean).join(' ').toLowerCase();
+      return q.split(/\s+/).filter(Boolean).every(tok => hay.includes(tok));
+    }
     function renderAll() {
       const activeAccounts = state.accounts.filter(a => !a.archived);
       const archivedAccounts = state.accounts.filter(a => a.archived);
@@ -1621,6 +1703,27 @@
         }).sort((a, b) => a.f.day - b.f.day);
 
       document.getElementById('fixSummaryVal').textContent = fmt(fixFiltered.reduce((s, x) => s + Number(x.f.amount || 0), 0));
+
+      const now = new Date(), y = now.getFullYear(), m = now.getMonth(), d0 = now.getDate();
+      const upcoming = state.fixcosts.map((f, i) => {
+        const due = new Date(y, m, Math.min(Math.max(1, Number(f.day) || 1), new Date(y, m + 1, 0).getDate()));
+        return { f, i, due, overdue: due < new Date(y, m, d0) };
+      }).filter(x => !x.f.paid).sort((a, b) => a.due - b.due);
+      const tlEl = document.getElementById('fixTimeline');
+      document.getElementById('fixTimelineLabel').textContent = upcoming.length
+        ? `Zeitstrahl · noch fällig (${upcoming.length} · ${fmt(upcoming.reduce((s, x) => s + Number(x.f.amount || 0), 0))})`
+        : 'Zeitstrahl · alles bezahlt';
+      tlEl.innerHTML = upcoming.length ? upcoming.map(({ f, i, due, overdue }) => `
+        <div class="tl-item ${overdue ? 'overdue' : ''}">
+          <div class="tl-date">${String(due.getDate()).padStart(2, '0')}.${String(due.getMonth() + 1).padStart(2, '0')}.</div>
+          <div class="tl-dot"></div>
+          <div class="tl-main" onclick="openFixSheet(${i})">
+            <div style="font-size:var(--fs-sm);font-weight:600;">${esc(f.name)}${overdue ? ' <span style="color:var(--red);font-size:var(--fs-xs);">überfällig</span>' : ''}<div style="font-size:var(--fs-xs);color:var(--text-secondary);font-weight:400;">${esc(accMap[f.accountId] || '')}${f.category ? ' · ' + esc(f.category) : ''}</div></div>
+            <strong class="amt-out">${fmt(-Math.abs(f.amount))}</strong>
+          </div>
+        </div>
+      `).join('') : '<div class="empty" style="padding:10px;">Keine offenen Fixkosten.</div>';
+
       document.getElementById('fixList').innerHTML = fixFiltered.length
         ? fixFiltered.map(({ f, i }) => `
           <div class="list-row clickable" onclick="openFixSheet(${i})">
@@ -1645,8 +1748,7 @@
           if (txAccountFilter && t.accountId !== txAccountFilter) return false;
           if (hideTransfers && t.isTransfer && !txAccountFilter && !txQ) return false;
           if (txCatF && t.category !== txCatF) return false;
-          if (!txQ) return true;
-          return [t.desc, t.iban, t.category, accMap[t.accountId], t.date].filter(Boolean).join(' ').toLowerCase().includes(txQ);
+          return matchesTx(t, txQ, accMap);
         }).sort((a, b) => (b.t.date || '').localeCompare(a.t.date || '') || b.idx - a.idx);
 
       document.getElementById('txListLabel').textContent = txAccountFilter
@@ -1694,6 +1796,12 @@
       saveAll(); renderAll();
     }
     function deleteTx(idx) { state.transactions.splice(idx, 1); saveAll(); renderAll(); }
+    function setTxNeutral(on) {
+      const b = document.getElementById('txEditNeutral');
+      b.classList.toggle('on', Boolean(on));
+      b.setAttribute('aria-pressed', Boolean(on) ? 'true' : 'false');
+    }
+    function toggleTxNeutral() { setTxNeutral(!document.getElementById('txEditNeutral').classList.contains('on')); }
     function openTxSheet(idx) {
       const t = state.transactions[idx]; if (!t) return;
       const acc = state.accounts.find(a => a.id === t.accountId);
@@ -1713,14 +1821,14 @@
       const sel = document.getElementById('txEditCat');
       sel.innerHTML = [...new Set([...state.categories, t.category].filter(Boolean))].map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
       sel.value = t.category || state.categories[0];
-      document.getElementById('txEditNeutral').checked = Boolean(t.isTransfer || t.category === 'Umbuchung');
+      setTxNeutral(Boolean(t.isTransfer || t.category === 'Umbuchung'));
       openSheet('sheetTx');
     }
     function saveTxEdit() {
       const idx = Number(document.getElementById('txEditIdx').value);
       const t = state.transactions[idx]; if (!t) return;
       const cat = document.getElementById('txEditCat').value;
-      const neutral = document.getElementById('txEditNeutral').checked;
+      const neutral = document.getElementById('txEditNeutral').classList.contains('on');
       t.category = (!neutral && cat === 'Umbuchung') ? 'Sonstiges' : cat;
       t.isTransfer = neutral;
       t.partner = document.getElementById('txEditPartner').value.trim();
@@ -2235,11 +2343,23 @@
       const q = (document.getElementById('txSearch').value || '').trim().toLowerCase();
       if (!q) { el.innerHTML = ''; return; }
       const catF = document.getElementById('txCatFilter').value, accMap = {}; state.accounts.forEach(a => accMap[a.id] = a.name);
-      const hits = state.transactions.filter(t => (!txAccountFilter || t.accountId === txAccountFilter) && (!catF || t.category === catF) && [t.desc, t.iban, t.category, accMap[t.accountId], t.date].filter(Boolean).join(' ').toLowerCase().includes(q));
-      const sum = hits.filter(t => !t.isTransfer).reduce((s, t) => s + Number(t.amount || 0), 0), g = {};
-      hits.forEach(t => { const k = String(t.desc || '').toLowerCase().replace(/[^a-zäöüß0-9 ]+/g, ' ').trim().split(/\s+/).slice(0, 3).join(' '); if (k) g[k] = (g[k] || 0) + 1; });
-      const chips = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `<button class="toggle-pill" type="button" onclick="setTxSearch('${jsq(k)}')">${esc(k)} · ${n}×</button>`).join('');
-      el.innerHTML = `<div class="card" style="padding:var(--s3);margin:0;"><div style="font-size:var(--fs-sm);"><strong>${hits.length}</strong> Buchungen mit „${esc(q)}“ · Summe <strong>${fmt(sum)}</strong></div>${chips ? `<div class="filter-row" style="margin-top:8px;">${chips}</div>` : ''}</div>`;
+      const hits = state.transactions.map((t, idx) => ({ t, idx })).filter(({ t }) =>
+        (!txAccountFilter || t.accountId === txAccountFilter) && (!catF || t.category === catF) && matchesTx(t, q, accMap)
+      ).sort((a, b) => (b.t.date || '').localeCompare(a.t.date || '') || b.idx - a.idx);
+      const sum = hits.filter(({ t }) => !t.isTransfer).reduce((s, { t }) => s + Number(t.amount || 0), 0);
+      const preview = hits.slice(0, 6).map(({ t, idx }) => `
+        <div class="list-row clickable" style="padding:var(--s2) 0;" onclick="openTxSheet(${idx})">
+          <div class="row-main">
+            <div class="row-title" style="font-size:var(--fs-sm);">${esc(t.desc)}</div>
+            <div class="row-sub">${t.date} · ${esc(accMap[t.accountId] || t.accountId)} · ${esc(t.category)}</div>
+          </div>
+          <div class="row-right"><strong class="${amtClass(t)}">${fmt(t.amount)}</strong></div>
+        </div>
+      `).join('');
+      el.innerHTML = `<div class="card" style="padding:var(--s2) var(--s3);margin:0;">
+        <div style="font-size:var(--fs-xs);color:var(--text-secondary);padding:var(--s1) 0;"><strong>${hits.length}</strong> Treffer · Summe <strong>${fmt(sum)}</strong></div>
+        ${preview || '<div class="empty" style="padding:10px;">Keine passenden Buchungen.</div>'}
+      </div>`;
     }
     function setTxSearch(k) { document.getElementById('txSearch').value = k; renderAll(); }
 
