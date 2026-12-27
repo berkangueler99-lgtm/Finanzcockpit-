@@ -25,9 +25,11 @@
       --teal: #1B315A;
       --teal-soft: rgba(27, 49, 90, 0.22);
       --accent-text: #FFFFFF;
-      --red: #C2183B;
+      --red: #D1002A;
       --amber: #A35D00;
-      --green-up: #0B8259;
+      --green-up: #007A45;
+      --amt-in-glow: 0 1px 0 rgba(255, 255, 255, 0.75);
+      --amt-out-glow: 0 1px 0 rgba(255, 255, 255, 0.75);
       --shadow: 0 10px 30px rgba(10, 18, 38, 0.15);
       /* 8pt grid */
       --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 40px; --s7: 48px; --s8: 64px;
@@ -67,9 +69,11 @@
       --teal: #6FA0FF;
       --teal-soft: rgba(111, 160, 255, 0.28);
       --accent-text: #071226;
-      --red: #FF4D6A;
+      --red: #FF3355;
       --amber: #F5B342;
-      --green-up: #22D39A;
+      --green-up: #2BF59E;
+      --amt-in-glow: 0 0 16px rgba(43, 245, 158, 0.34);
+      --amt-out-glow: 0 0 16px rgba(255, 51, 85, 0.34);
       --shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
     }
 
@@ -360,7 +364,7 @@
 
     .btn { background: var(--teal); color: var(--accent-text); border: none; padding: var(--s2) var(--s3); min-height: 48px; border-radius: var(--radius-sm); font-weight: 600; font-size: var(--fs-md); cursor: pointer; width: 100%; }
     .btn-secondary { background: var(--surface-subtle); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(201, 74, 90, 0.16); color: var(--red); border: 1px solid rgba(201, 74, 90, 0.3); }
+    .btn-danger { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); border: 1px solid color-mix(in srgb, var(--red) 35%, transparent); }
     .btn-sm { width: auto; padding: var(--s2) var(--s3); font-size: var(--fs-xs); border-radius: 999px; }
     .btn-del { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-subtle); color: var(--text-secondary); border: none; font-size: var(--fs-md); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 
@@ -392,8 +396,8 @@
     .donut-legend-left span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .trend-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; }
-    .trend-badge.up { background: rgba(201, 74, 90, 0.16); color: var(--red); }
-    .trend-badge.down { background: rgba(46, 155, 113, 0.16); color: var(--green-up); }
+    .trend-badge.up { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
+    .trend-badge.down { background: color-mix(in srgb, var(--green-up) 16%, transparent); color: var(--green-up); }
     .trend-badge.flat { background: var(--surface-subtle); color: var(--text-secondary); }
     .stock-chart-box {
       background: var(--glass-field); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
@@ -468,10 +472,11 @@
     .accounts-grid.sorting .acc-card:not(.dragging) { animation: wiggle 0.5s ease-in-out infinite alternate; }
     @keyframes wiggle { from { transform: rotate(-0.7deg); } to { transform: rotate(0.7deg); } }
       .fab-item { width: auto; }
-    :root { --green: #0B8259; }
-    html.dark { --green: #22D39A; }
-    .amt-in { color: var(--green); }
-    .amt-out { color: var(--red); }
+    :root { --green: #007A45; }
+    html.dark { --green: #2BF59E; }
+    .amt-in, .amt-out { font-weight: 700; }
+    .amt-in { color: var(--green); text-shadow: var(--amt-in-glow); }
+    .amt-out { color: var(--red); text-shadow: var(--amt-out-glow); }
     .amt-neutral { color: var(--text); }
   </style>
 </head>
@@ -667,7 +672,11 @@
       <div class="row-title" id="txEditDesc" style="margin-bottom:6px;"></div>
       <div class="row-sub" id="txEditMeta"></div>
       <div style="margin-top:8px;font-size:var(--fs-xl);font-weight:700;" id="txEditAmount"></div>
+      <div id="txEditRoute" style="margin-top:var(--s2);padding:var(--s2) var(--s3);border-radius:var(--radius-sm);background:var(--glass-field);border:1px solid var(--border);font-size:var(--fs-sm);font-weight:600;line-height:1.4;"></div>
+      <div id="txEditCounterpart" style="margin-top:var(--s1);font-size:var(--fs-xs);color:var(--text-secondary);"></div>
     </div>
+    <label class="field-label" for="txEditPartner" id="txEditPartnerLabel">Gesendet an</label>
+    <input type="text" id="txEditPartner" placeholder="Name, eigenes Konto / Space oder IBAN" style="margin-bottom:var(--s3);" />
     <label class="field-label" for="txEditCat">Kategorie</label>
     <select id="txEditCat" onchange="if(this.value==='Umbuchung') document.getElementById('txEditNeutral').checked=true;" style="margin-bottom:14px;"></select>
     <label style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:var(--fs-sm);cursor:pointer;margin-bottom:6px;">
@@ -1022,6 +1031,28 @@
       const transferHint = /transfer|überweisung|ueberweisung|gutschrift|lastschrift|dauerauftrag|umbuchung|echtzeit|space/i.test(df);
       if (transferHint && ((pf && names.includes(pf)) || names.some(n => n.length >= 3 && lead.includes(n)))) return true;
       return /umbuchung|eigenübertrag|eigenuebertrag|übertrag zwischen|transfer between|between spaces|zwischen spaces/i.test(df);
+    }
+    function counterpartyInfo(t) {
+      const desc = String(t.desc || '');
+      const parts = desc.split('–').map(s => s.trim()).filter(Boolean);
+      let name = t.partner || (parts.length > 1 ? parts[1] : '');
+      if (!name) {
+        const ownLabels = [...(state.ownNames || []), ...(state.accounts || []).flatMap(a => [a.name, a.role].filter(Boolean))];
+        const hit = ownLabels.find(n => n.length >= 3 && fold(desc).includes(fold(n)));
+        if (hit) name = hit;
+        else {
+          const m = desc.replace(/^(\d{1,3}\s+)?\d{2}\.\d{2}\.\d{2,4}?\s*/, '').match(/\b[A-ZÄÖÜ][A-Za-zÄÖÜäöüß0-9 .&'-]{2,40}\b/);
+          name = m ? m[1].trim() : '';
+        }
+      }
+      const normIban = normalizeIban(t.iban);
+      const ownByIban = normIban ? (state.accounts.find(a => normalizeIban(a.iban) === normIban) || null) : null;
+      const isOwnName = Boolean(name && getOwnNameSet().has(fold(name)));
+      const ownByName = isOwnName ? (state.accounts.find(a => fold(a.name) === fold(name) || fold(a.role) === fold(name)) || null) : null;
+      const own = ownByIban || ownByName;
+      const isOwn = Boolean(ownByIban || isOwnName || (t.isTransfer && !name));
+      const label = own ? own.name : (name || (normIban || (isOwn ? 'Eigenes Konto / Space' : 'Unbekannt')));
+      return { label, iban: t.iban || (own ? own.iban : '') || '', own, isOwn };
     }
 
     function bankIconHtml(accountId, small) {
@@ -1594,6 +1625,14 @@
       document.getElementById('txEditMeta').textContent = [t.date, acc ? acc.name : '', t.iban].filter(Boolean).join(' · ');
       document.getElementById('txEditAmount').textContent = fmt(t.amount);
       document.getElementById('txEditAmount').className = amtClass(t);
+      const cp = counterpartyInfo(t), incoming = Number(t.amount) >= 0;
+      const src = acc ? acc.name : 'Unbekanntes Konto', dst = cp.label || 'Unbekannt';
+      document.getElementById('txEditRoute').textContent = `${incoming ? '↑ Empfangen' : '↓ Gesendet'}: Von ${incoming ? dst : src} → An ${incoming ? src : dst}`;
+      document.getElementById('txEditCounterpart').textContent =
+        (cp.isOwn ? 'Eigenes Konto / Space · Umbuchung (gewinnneutral)' : 'Externer Empfänger / Absender')
+        + (!cp.isOwn && cp.iban ? ' · ' + cp.iban : '');
+      document.getElementById('txEditPartnerLabel').textContent = incoming ? 'Empfangen von (Absender / Gegenkonto)' : 'Gesendet an (Empfänger / Gegenkonto)';
+      document.getElementById('txEditPartner').value = t.partner || (dst !== 'Unbekannt' ? dst : '');
       const sel = document.getElementById('txEditCat');
       sel.innerHTML = [...new Set([...state.categories, t.category].filter(Boolean))].map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
       sel.value = t.category || state.categories[0];
@@ -1607,6 +1646,7 @@
       const neutral = document.getElementById('txEditNeutral').checked;
       t.category = (!neutral && cat === 'Umbuchung') ? 'Sonstiges' : cat;
       t.isTransfer = neutral;
+      t.partner = document.getElementById('txEditPartner').value.trim();
       delete t.txKey;
       t.txKey = buildTxKey(t);
       closeAllSheets(); saveAll(); renderAll();
